@@ -55,7 +55,8 @@ Let's now see some properties which will allow us to define two particular kinds
 ]
 
 #remark[
-  The absence of symmetry is called _asymmetry_, which is not antisymmetry!
+  The absence of symmetry is not antisymmetry!
+  To see it: there is a relation you know very well which is both symmetric and antisymmetric, can you find it?
 ]
 
 
