@@ -1,0 +1,3 @@
+[theme]
+# Blue for "pair present" cells, so that red/orange/green stay free for highlights.
+primaryColor = "#3366cc"
