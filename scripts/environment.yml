@@ -1,0 +1,13 @@
+name: discrete_maths
+channels:
+- conda-forge
+dependencies:
+- ipykernel
+- jupyterlab
+- manim
+- matplotlib
+- polars
+- graphviz
+- plotly
+- pypdf2
+- streamlit
