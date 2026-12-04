@@ -200,7 +200,7 @@ Most of the time in this course, we will ignore these generalisations and only c
 
 #slidebreak()
 
-Since graphs are defined from a pair of sets, the notion of subset also naturally exists in graphs, with subgraphs.
+Since graphs are defined from a pair of sets, the notion of subset also naturally extends to graphs, with subgraphs.
 
 #definition(title: [Subgraphs], slide-break: false)[
   The graph $H = (W, F)$ is a *subgraph* of $G = (V, E)$ if its vertex and edge sets are subsets of $G$'s, that is $W subset.eq V$ and $F subset.eq E$.
