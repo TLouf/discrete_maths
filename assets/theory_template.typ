@@ -1,20 +1,10 @@
-#let format = {
-  let valid-values = ("slides", "notes")
-  let value = sys.inputs.at("format", default: "notes")
-  assert(value in valid-values)
-  value
-}
+#import "@preview/touying:0.8.1": *
+#import themes.simple: simple-theme, centered-slide
+#import "base_template.typ": *
+#import "notes_template.typ": notes
 
-#let format-file = {
-  if format == "slides" {
-    "slides_template.typ"
-  } else if format == "notes" {
-    "notes_template.typ"
-  } else {
-    "base_template.typ"
-  }
-}
-#import format-file: *
+#let cetz-canvas = touying-reduce.with(cetz)
+#let slidebreak(weak: true) = { slides-only(pagebreak(weak: weak)) }
 
 #let solutions = {
   let valid-values = ("true": true, "false": false)
@@ -23,19 +13,8 @@
   valid-values.at(value)
 }
 
-// TODO: something that from context, does not include slidebreak if content preceding box is "basic" content (introductory sentences)
-#let theorion-render-fn = render-fn
-#let render-fn(
-  fill: red,
-  prefix: none,
-  title: "",
-  full-title: auto,
-  slide-break: true,
-  ..args,
-) = {
-  if slide-break { slidebreak() }
-  theorion-render-fn(fill: fill, prefix: prefix, title: title, full-title: full-title, ..args)
-}
+#let example = touying-reduce.with(example-box.with(outlined: false))
+#let proof = touying-reduce.with(proof)
 #let (theorem-counter, theorem-box, theorem, show-theorem) = make-frame(
   "theorem",
   theorion-i18n-map.at("theorem"),
@@ -68,14 +47,49 @@
 )
 
 #let theory(doc) = {
+  show: base
+
   if not solutions {
     set-result("noanswer")
   }
-  if format == "slides" {
-    show: slides
-    doc
-  } else if format == "notes" {
-    show: notes
-    doc
+  set document(author: "Thomas Louf", title: "Discrete Mathematics @ UC3M - Lecture notes")
+
+  set heading(numbering: "1.1")
+  show heading.where(level: 1): it => {
+    counter(math.equation).update(0)
+    counter(figure.where(kind: image)).update(0)
+    counter(figure.where(kind: table)).update(0)
+    counter(figure.where(kind: raw)).update(0)
+    align(center)[#it]
   }
+  set math.equation(numbering: none)
+  set-leading-zero(true)
+
+  show table: set par(leading: 0.5em)
+  show: simple-theme.with(
+    aspect-ratio: "16-9",
+    header: utils.display-current-heading(
+      level: 2,
+      setting: utils.fit-to-width.with(grow: false, 100%),
+    ),
+    header-right: context utils.slide-counter.display(),
+    footer: none,
+    footer-right: none,
+    subslide-preamble: context {
+      let h = utils.current-heading(level: 3)
+      if h != none and utils.slide-counter.at(h.location()).first() == utils.slide-counter.get().first() {
+        block(below: 1.5em, text(1.2em, weight: "bold", utils.display-current-heading(level: 3)))
+      }
+    },
+    config-common(
+      slide-level: 3,
+      frozen-counters: (theorem-counter,),
+      article-theme: notes,
+      new-subsection-slide-fn: (config: (:), body) => centered-slide(
+        config: config,
+        text(1.2em, weight: "bold", utils.display-current-heading(level: 2)),
+      ),
+    ),
+  )
+  doc
 }

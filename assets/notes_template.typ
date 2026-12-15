@@ -1,12 +1,4 @@
-#import "base_template.typ": *
-
-#let slidebreak() = {}
-#let pause = {}
-
 #let notes(doc) = {
-  show: base
-
-  set document(author: "Thomas Louf", title: "Discrete Mathematics @ UC3M - Lecture notes")
   show heading.where(level: 1): h => {
     pagebreak(to: "odd", weak: true)
     h

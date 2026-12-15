@@ -18,19 +18,19 @@
   },
   {
     "label": "Build theory",
-    "command": "typst compile --input format=notes notes.typ notes.pdf;typst compile --input format=slides notes.typ notes_slides.pdf",
+    "command": "typst compile export-mode=article notes.typ notes.pdf;typst compile --input export-mode=presentation notes.typ notes_slides.pdf",
     "reveal": "always",
     "hide": "never",
   },
   {
     "label": "Watch theory",
-    "command": "typst watch --input format=notes notes.typ notes.pdf;typst watch --input format=slides notes.typ notes_slides.pdf",
+    "command": "typst watch --input export-mode=article notes.typ notes.pdf;typst watch --input export-mode=presentation notes.typ notes_slides.pdf",
     "reveal": "always",
     "hide": "never",
   },
   {
     "label": "Watch slides",
-    "command": "typst watch --input format=slides notes.typ notes_slides.pdf",
+    "command": "typst watch --input export-mode=presentation notes.typ notes_slides.pdf",
     "reveal": "always",
     "hide": "never",
   },

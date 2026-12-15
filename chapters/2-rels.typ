@@ -1,5 +1,4 @@
 #import "../assets/theory_template.typ": *
-#show: theory
 
 
 = Relations
@@ -8,9 +7,13 @@
 
 #slidebreak()
 
+// TODO: start with: intuitively, do these relations define an equivalence? an order? what matters for each?
+
 == Binary relations on a set
 
 While we previously introduced relations $R$ from a set $A$ to a set $B$, here we'll be particularly interested in the case where $A = B$, that is relations on a single set.
+
+---
 
 #definition(title: [Binary relation on a set])[
   A *binary relation* $R$ on the set $A$ is a subset of $A times A$, so:
@@ -25,6 +28,8 @@ In the following, unless otherwise specified, "a relation $R$" refers to a relat
 
 Let's now see some properties which will allow us to define two particular kinds of relations which are useful to compare elements of a set.
 
+---
+
 #definition(title: [Reflexive relations])[
   A relation $R$ is reflexive if all elements of $A$ are related to themselves:
   $
@@ -37,6 +42,8 @@ Let's now see some properties which will allow us to define two particular kinds
   $
 ]
 
+
+---
 
 #definition(title: [Symmetric relations])[
   A relation $R$ is symmetric if $R = R^(-1)$, i.e., if
@@ -54,11 +61,13 @@ Let's now see some properties which will allow us to define two particular kinds
   $
 ]
 
-#remark[
+#remark-block[
   The absence of symmetry is not antisymmetry!
   To see it: there is a relation you know very well which is both symmetric and antisymmetric, can you find it?
 ]
 
+
+---
 
 #definition(title: [Transitive relations])[
   A relation $R$ is transitive if
@@ -71,7 +80,7 @@ Let's now see some properties which will allow us to define two particular kinds
 
 This looks a lot like what we saw in compositions: in fact if $(a,b) in R$ and $(b,c) in R$, then by @def-rel-compo, $(a,c) in rel circle.small rel$, hence:
 
-#lemma(slide-break: false)[
+#lemma[
   A relation $R$ is transitive if and only if $(rel circle.small rel) subset.eq rel$.
 ]
 
@@ -79,7 +88,7 @@ This looks a lot like what we saw in compositions: in fact if $(a,b) in R$ and $
 
 This lemma can then be used to prove the following by induction.
 
-#theorem(slide-break: false)[
+#theorem[
   A relation $R$ is transitive if and only if $R^n subset.eq R$ for all $n in NN$. The $n$-th power $R^n$ of the relation $R$ is recursively defined as follows:
   $ R^1 = R, quad R^n = rel circle.small rel^(n-1) $
 ]
@@ -90,6 +99,8 @@ This lemma can then be used to prove the following by induction.
 
 == Equivalence relations
 <sec-equiv-rels>
+
+---
 
 #definition(title: [Equivalence relations])[
   A relation $R$ on a set $A$ is an equivalence relation if it is reflexive, symmetric and transitive.
@@ -115,6 +126,8 @@ This lemma can then be used to prove the following by induction.
   // no because if $b$ is female, then no symmetry: need to replace brother with sibling
 ]
 
+---
+
 #definition(title: [Equivalence classes])[
   Let $R$ be an equivalence relation on a set $A$.
   The set of all the elements of $A$ related to a certain element $a in A$ is called the *equivalence class* of $a$ with respect to $R$, and it is denoted as $[a]_R$, or simply as $[a]$.
@@ -123,6 +136,8 @@ This lemma can then be used to prove the following by induction.
   Any element $b in [a]_R$ is called a *representative* of the equivalence class of $a$.
 ]
 // mention why we use the word representative: because all elements in the class are equivalent. and some representatives are better than others!
+
+---
 
 #theorem[
   Let $R$ be an equivalence relation on $A$. Then,
@@ -136,6 +151,8 @@ This lemma can then be used to prove the following by induction.
 
 Equivalence classes are useful because they allow us to partition a set.
 But first, what does that even mean?
+
+---
 
 #definition(title: [Set partition])[
   A partition of a set $A$ is a set of disjoint nonempty subsets of $A$ whose union form $A$.\
@@ -152,6 +169,8 @@ But first, what does that even mean?
   and where $I$ is a (potentially infinite!) set of indices.
 ] <def-partition>
 
+
+---
 
 #theorem[
   Let $R$ be an equivalence relation on $A$.\
@@ -174,6 +193,8 @@ But first, what does that even mean?
   Then also explain in plain words why they do form a partition of the set of all people, that is how they fulfill each condition of @def-partition.
 ]
 
+---
+
 #definition(title: [Quotient set])[
   Let $R$ be an equivalence relation on $A$. The set of all the equivalence classes of $R$ is called the *quotient set* of $A$ by $R$, and it is denoted by $A\/R$:
   $ A\/R = {[a]_R | a in A} $
@@ -185,7 +206,7 @@ Following @thm-equiv-classes-partition, the quotient set $A \/ R$ can also be ca
 
 === Partial and total orders
 
-#definition(title: [Partial order relation], slide-break: false)[
+#definition(title: [Partial order relation])[
   A relation on a set $A$ is called a *partial order* if it is reflexive, antisymmetric, and transitive.
 ]
 
@@ -193,6 +214,8 @@ Following @thm-equiv-classes-partition, the quotient set $A \/ R$ can also be ca
   Order relations are usually denoted by the symbol $prec.curly.eq$.\
   We write $a prec b$ to denote that $a prec.curly.eq b$ and $a != b$, and then say that "$a$ precedes $b$".
 ]
+
+---
 
 #definition(title: [Posets])[
   A set $A$ equipped with an order relation $prec.curly.eq$ is called a *partially ordered set*, or poset, and is denoted by $(A, prec.curly.eq)$.
@@ -213,6 +236,8 @@ Following @thm-equiv-classes-partition, the quotient set $A \/ R$ can also be ca
 Since a partial order is a relation, by definition it does not impose any constraint between unrelated elements.
 It is therefore useful to distinguish between elements which can be compared using an ordering, and those which cannot.
 
+---
+
 #definition(title: [Comparability])[
   Let $(A, prec.curly.eq)$ be a partially ordered set.
   Two elements $a, b in A$ are said to be *comparable* if either $a prec.curly.eq b$ or $b prec.curly.eq a$.
@@ -224,7 +249,7 @@ It is therefore useful to distinguish between elements which can be compared usi
 The adjective "partial" in "partial ordering" thus refers to the fact that the ordering does not necessarily order all elements of its associated set.
 But if it is the case, the poset has some interesting properties, and so we have a special term to refer to them.
 
-#definition(title: [Total order], slide-break: false)[
+#definition(title: [Total order])[
   A partially ordered set $(A, prec.curly.eq)$ is said to be *totally ordered* when any two elements of $A$ are comparable.
 ]
 
@@ -257,7 +282,7 @@ All these lead to a representation known as a *Hasse diagram*.
 === Extremal elements
 
 // mention simplification when set is finite
-#definition(title: [Extremal elements], slide-break: false)[
+#definition(title: [Extremal elements])[
   Let $(A, prec.curly.eq)$ be a partially ordered set.
   - $M in A$ is a maximal element if it does not precede any other element:
     $
@@ -270,6 +295,8 @@ All these lead to a representation known as a *Hasse diagram*.
   In other words, in the Hasse diagram associated to $(A, prec.curly.eq)$, there is no element above $M$, and no element below $m$.
 ]
 // why "M does not precede any other element" is not equivalent to "all elements precede M" for posets in general? -> because not all elements are necessarily comparable!
+
+---
 
 #definition(title: [The maximum and minimum])[
   Let $(A, prec.curly.eq)$ be a partially ordered set.
@@ -290,7 +317,7 @@ All these lead to a representation known as a *Hasse diagram*.
 
 #slidebreak()
 
-#remark[
+#remark-block[
   The greatest (maximum) and least (minimum) elements might not exist for a given $(A, prec.curly.eq)$.
 ]
 
@@ -302,15 +329,20 @@ All these lead to a representation known as a *Hasse diagram*.
   ("$divides$" is the "divides" relation from the example above).
 ]
 
+---
+
 #theorem[
   The maximum $M^*$ of a partially ordered set $(A, prec.curly.eq)$, if it exists, is unique. In addition, the maximum of $(A, prec.curly.eq)$ is also a maximal element of it.
 ]
 
-#remark[
+#remark-block[
   To be the maximum, a maximal element needs to be comparable to all other elements!
 ]
 
 // bounds not strictly necessary to introduce
+
+---
+
 #definition(title: [Bounds])[
   Let $(A, prec.curly.eq)$ be a partially ordered set, and $B subset A$.
   - $u in A$ is an upper bound of $B$ if $b prec.curly.eq u$ for all $b in B$.
@@ -329,14 +361,14 @@ All these lead to a representation known as a *Hasse diagram*.
 
 // TODO: examples! especially tricky ones where no bound in the subset, or maximal elements but no maximum, etc
 
-#remark[
+#remark-block[
   It may happen that $"major"(B) = emptyset$, $"minor"(B) = emptyset$ and/or $sup(B)$ and $inf(B)$ do not exist.
 ]
 
 
 === Well-ordering and induction
 
-#definition(title: [Well-ordered sets], slide-break: false)[
+#definition(title: [Well-ordered sets])[
   $(A, prec.curly.eq)$ is a well-ordered set if it is totally ordered and all nonempty subsets of $A$ have a minimum.
 ]
 
@@ -352,7 +384,7 @@ All these lead to a representation known as a *Hasse diagram*.
 
 The well-ordering of natural numbers then explains the validity of proofs by induction!
 
-#theorem(title: "Induction principle: weak version", slide-break: false)[
+#theorem(title: "Induction principle: weak version")[
   Let $P$ be some predicate on the positive integers.
   If the following conditions are fulfilled:
   / Basis step: We can show that $P(n_0)$ is true for a fixed $n_0 in NN$.
@@ -360,6 +392,8 @@ The well-ordering of natural numbers then explains the validity of proofs by ind
 
   Then $P(n)$ is true for every $n >= n_0$.
 ]
+
+---
 
 #theorem(title: "Induction principle: strong version")[
   Let $P$ be some predicate on the positive integers.
@@ -370,7 +404,7 @@ The well-ordering of natural numbers then explains the validity of proofs by ind
   Then $P(n)$ is true for every $n >= n_0$.
 ] <thm-strong-induction>
 
-#remark[
+#remark-block[
   $n_0$ is very often $0$ or $1$, but not always!
 ]
 

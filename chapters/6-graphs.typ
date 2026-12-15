@@ -1,5 +1,4 @@
 #import "../assets/theory_template.typ": *
-#show: theory
 
 = Graph theory
 
@@ -15,13 +14,15 @@ But for now, it's enough to say: _because they look nice_, whether they represen
 
 === Basic definitions
 
-#definition(title: [Directed graphs], slide-break: false)[
+#definition(title: [Directed graphs])[
   A *directed graph* is an ordered pair $G = (V, E)$ where
   - $V$ is a nonempty set of *vertices*, also called nodes.
   - $E subset.eq V times V$ is the graph's adjacency relation, which is a binary relation on $V$.
     Its elements are called *edges*, or links.
     If $e = (u, v) in E$, we say that $e$ is *incident* on $u$ and $v$, that $u$ is $e$'s *tail* and $v$ its *head*.
 ]
+
+---
 
 #definition[
   In a directed graph $G=(V,E)$, for all $u in V$ we define:
@@ -60,6 +61,8 @@ For instance:
   ),
 )
 
+---
+
 #definition(title: [Undirected graphs])[
   An *undirected graph* is an ordered pair $G = (V, E)$ of vertex and edge sets $V$ and $E$, where $E$ is a set of _unordered_ pairs of vertices, that is $E subset.eq { {u,v} | u,v in V}$.
   If $e = {u, v} in E$, we say that $e$ is *incident* on $u$ and $v$.
@@ -67,7 +70,7 @@ For instance:
 
 #slidebreak()
 
-#remark[
+#remark-block[
   The edge set of a directed graph is defined as
   $
     E subset.eq V times V = { (u,v) | u,v in V},
@@ -75,9 +78,11 @@ For instance:
   which is a set of _ordered_ pairs of vertices.
 ]
 
-#remark[
+#remark-block[
   An undirected graph can be seen as a directed graph whose adjacency relation is symmetric --meaning if $(u,v)$ is an edge, then $(v,u)$ as well--, but also crucially considering that these are not two distinct edges but a single one, which can be represented as a 2-set ${u,v}$.
 ]
+
+---
 
 #definition[
   In an undirected graph $G=(V,E)$, for all $u in V$ we define its set of adjacent vertices, or its *neighbourhood* as:
@@ -117,10 +122,12 @@ In the following, we'll use the word *"graph"* to refer to either a directed or 
 
 Again in a similar fashion to relations, graphs can be represented by an adjacency matrix.
 
-#definition(title: [Adjacency matrix], slide-break: false)[
+#definition(title: [Adjacency matrix])[
   Let's consider a graph $G = (V, E)$, and the ordering $v_1, v_2, ..., v_(|V|)$ of its vertex set $V$.
   The *adjacency matrix* of $G$ associated to that ordering is the $|V| times |V|$ matrix whose entries $A_(i j)$ count the number of edges between $v_i$ and $v_j$.
 ] <def-adj-mat>
+
+---
 
 #property[
   The adjacency matrix of an undirected graph is symmetric.
@@ -134,7 +141,7 @@ Again in a similar fashion to relations, graphs can be represented by an adjacen
 
 === Particular graphs
 
-#definition(title: [Complete graph], slide-break: false)[
+#definition(title: [Complete graph])[
   A graph $G = (V, E)$ is said to be complete if $E$ contains all edges which can be formed between vertices in $V$.
 ]
 
@@ -146,13 +153,13 @@ Again in a similar fashion to relations, graphs can be represented by an adjacen
 
 An interesting particular case of graphs is the one that represents relationships between two separate sets of entities.
 
-#definition(title: [Bipartite graphs], slide-break: false)[
+#definition(title: [Bipartite graphs])[
   A graph $G = (V, E)$ is *bipartite* if its vertex set $V$ can be partitioned into two disjoint subsets $V_1$ and $V_2$ such that every edge in the graph connects a vertex in $V_1$ with a vertex in $V_2$.
 ]
 
 #slidebreak()
 
-#remark[
+#remark-block[
   A directed bipartite graph can actually represent a binary relation between two sets.
 ]
 
@@ -160,11 +167,13 @@ An interesting particular case of graphs is the one that represents relationship
 
 We will now introduce some particular kinds of graphs which are not so common and that we will largely ignore in the following.
 
+---
+
 #definition(title: [Self-loops])[
   In a graph $G = (V, E)$, a vertex which is adjacent to itself is called a self-loop.
 ]
 
-#remark[
+#remark-block[
   A graph can either allow or disallow self-loops, depending on what it models.
   Following the binary relation analogy, disallowing self-loops can be thought of as forcing the adjacency relation to be irreflexive.
 ]
@@ -174,17 +183,21 @@ We will now introduce some particular kinds of graphs which are not so common an
 The entries of the adjacency matrix defined in @def-adj-mat have been defined as edge _counts_, meaning it could take values in $NN$, while graph definitions above implied values in ${0,1}$, encoding the absence or presence of an edge.
 Actually, we defined adjacency matrices this way so it's general enough to account for multigraphs.
 
+---
+
 #definition(title: [Multigraphs])[
   A *multigraph* $G = (V, E)$ is a graph in which multiple edges are allowed between the same pair of vertices, which implies that $E$ is not defined as a set but as a collection with potential repetitions.
 ]
 
 Multigraphs are actually very rare in practice, as they can often be equivalently represented by weighted graphs.
 
+---
+
 #definition(title: [Weighted graphs])[
   A *weighted graph* $G = (V, E, omega)$ is a graph such that every edge $e in E$ is associated to a weight $omega(e) in RR$.
 ]
 
-#remark[
+#remark-block[
   Naturally then, the entries of the adjacency matrix of a weighted graph correspond to the edge weights, that is:
   $
     A_(i j) = omega((v_i, v_j)) = omega(i j)
@@ -194,7 +207,7 @@ Multigraphs are actually very rare in practice, as they can often be equivalentl
 
 Most of the time in this course, we will ignore these generalisations and only consider simple graphs.
 
-#definition(title: [Simple graphs], slide-break: false)[
+#definition(title: [Simple graphs])[
   A simple graph is an unweighted graph without multiple edges or self-loops.
 ]
 
@@ -202,7 +215,7 @@ Most of the time in this course, we will ignore these generalisations and only c
 
 Since graphs are defined from a pair of sets, the notion of subset also naturally extends to graphs, with subgraphs.
 
-#definition(title: [Subgraphs], slide-break: false)[
+#definition(title: [Subgraphs])[
   The graph $H = (W, F)$ is a *subgraph* of $G = (V, E)$ if its vertex and edge sets are subsets of $G$'s, that is $W subset.eq V$ and $F subset.eq E$.
 ]
 
@@ -213,6 +226,8 @@ The same graph can be represented in a number of ways: graphically the vertices 
 Also, if the vertex labels do not carry any particular meaning --i.e. they are "dummy" labels--, the labels too are arbitrary.
 It is thus important to be able to recognize the same graph, however it was represented.
 
+---
+
 #definition(title: [Graph isomorphism])[
   The simple graphs $G_1 = (V_1, E_1)$ and $G_2 = (V_2, E_2)$ are *isomorphic* if and only if there exist a bijective function $f : V_1 -> V_2$ with the following property: $a$ and $b$ are adjacent in $G_1$ if and only if $f(a)$ and $f(b)$ are adjacent in $G_2$. The function $f$ is called an *isomorphism*.
 ]
@@ -221,7 +236,7 @@ It is thus important to be able to recognize the same graph, however it was repr
 
 Some simple tests based on aggregate measures can be used to discard isomorphism between two graphs.
 
-#remark[
+#remark-block[
   Given two simple graphs $G_1 = (V_1, E_1)$ and $G_2 = (V_2, E_2)$, then
   1. If $|V_1| != |V_2|$, then $G_1$ and $G_2$ are not isomorphic.
   2. If $|E_1| != |E_2|$, then $G_1$ and $G_2$ are not isomorphic.
@@ -229,7 +244,7 @@ Some simple tests based on aggregate measures can be used to discard isomorphism
 
 #slidebreak()
 
-#remark[
+#remark-block[
   $G_1$ and $G_2$ are isomorphic if there exists an invertible linear map (basically a permutation of the "basis vectors") $pi : V_1 -> V_2$ such that $A_2 = P^(-1) dot A_1 dot P$.
 
   There are $|V_1|! = |V_2|!$ maps of this type, hence the difficulty of testing for isomorphism if two graphs share many similarities at the aggregate level!
@@ -243,7 +258,7 @@ That is why traversing graphs is crucial, as it can provide us with central info
 
 === Definitions
 
-#definition(title: [Walks on graphs], slide-break: false)[
+#definition(title: [Walks on graphs])[
   A *walk* on a graph $G = (V, E)$ is an alternating sequence of vertices and edges of the form $v_0, e_1, v_1, e_2, v_2, ..., v_(l-1), e_l, v_l$, such that $e_k$ is from $v_(k-1)$ to $v_(k)$ for all $k$.
   It is said to be *closed* if it ends where it starts, so if $v_0 = v_l$, and open otherwise.
   The *length* of the walk is equal to the number of edges in the walk $l$, and is at least one.
@@ -253,7 +268,7 @@ That is why traversing graphs is crucial, as it can provide us with central info
 
 #slidebreak()
 
-#remark[
+#remark-block[
   - In an undirected graph, the condition on each edge is $e_k = {v_(k-1), v_k}$, meaning that edges can be traversed in both directions.
   - A walk on a graph without multi-edges can be described more simply by a sequence of vertices, as each edge is uniquely determined by a pair of vertices.
   // - Walks of length $0$ are allowed just for consistency in results we will see further.
@@ -268,6 +283,8 @@ That is why traversing graphs is crucial, as it can provide us with central info
 ]
 
 
+---
+
 #definition[
   A *trail* is a walk with no repeated edge.
   A closed trail is called a *circuit*.
@@ -276,7 +293,7 @@ That is why traversing graphs is crucial, as it can provide us with central info
   A *cycle* is a closed path.
 ]
 
-#remark[
+#remark-block[
   If a walk has a repeated edge, then it has a repeated vertex, but the contrary is not necessarily true.
 ]
 
@@ -284,7 +301,7 @@ That is why traversing graphs is crucial, as it can provide us with central info
 
 Paths allow us to determine a binary relation between vertices: whether they're connected, or not.
 
-#definition(title: [Vertex pair connectedness], slide-break: false)[
+#definition(title: [Vertex pair connectedness])[
   Given a graph $G = (V, E)$ and two vertices $u,v in V$, we say that $u$ is *connected* to $v$ if $u=v$, or if there exists a path which starts at $u$ and ends at $v$.
 ] <def-connected-vertices>
 
@@ -305,6 +322,8 @@ This distance could simply be linked to the lengths of the paths connecting them
 But here we'll be a bit more general, and assume that some edges might be more costly to traverse than others.
 So let's generalise the notion of path length to weighted graphs.
 
+---
+
 #definition(title: [Path length])[
   Given a simple weighted graph $G = (V, E, omega)$ with positive weights, the length $L(P)$ of a path $P = v_0, e_1, v_1, e_2, v_2 dots, v_(l-1), e_l, v_l$ is the sum of the weights of the edges that it traverses:
   $
@@ -315,6 +334,8 @@ So let's generalise the notion of path length to weighted graphs.
 Here, the edge weights are thus interpreted as a distance between the vertices they connect.
 This definition allows to recover the one of walk length for unweighted graphs (@def-walk) by taking unit weights.
 
+
+---
 
 #definition(title: [Shortest path problem])[
   Given a simple weighted graph $G = (V, E, omega)$ with positive weights, and $s,t in V$, a shortest path problem consists in finding the shortest path that connects $s$ and $t$, that is:
@@ -396,7 +417,7 @@ Let's proceed on the following example.
 
 #slidebreak()
 
-#remark[
+#remark-block[
   - If at @lalg-next-closest there are several options, we can choose any of them.
   - The sequence of vertices composing the path can be obtained by keeping track of the current best path, or simply of the best predecessor, whenever we reassign $d(a, v)$ in @lalg-dist-update.
   - The shortest path between two vertices is not necessarily unique. It is perfectly possible to have two or more paths of equal length between a given pair of vertices.
@@ -411,7 +432,7 @@ Let's proceed on the following example.
 A vertex' importance can first be quantified by its degree.
 // TODO: remove following, just keep this sentence, but then say: also degree can be related to other graph quantities, hence why it's important to look at them.... to motivate handshaking, etc
 
-#definition(title: [Vertex in/out-degree], slide-break: false)[
+#definition(title: [Vertex in/out-degree])[
   Let $G$ be a directed graph $G = (V, E)$, and let $u in V$.
   - The *in-degree* $k^(("in")) (u)$ of $u$ is the number of edges whose head is $u$, that is, which end at $u$.
     In other words, $k^(("in")) (u) = abs(cal(N)^(("in")) (u))$.
@@ -457,6 +478,8 @@ A vertex' importance can first be quantified by its degree.
 )
 
 
+---
+
 #proposition[
   Let's consider a directed graph $G$ and its adjacency matrix $A$ associated to the ordering $v_1, v_2, ..., v_(abs(V))$ of its vertex set $V$.
   Then:
@@ -470,6 +493,8 @@ A vertex' importance can first be quantified by its degree.
 
 It then follows that summing over degrees amounts to summing all entries of the adjacency matrix, which gives the following result.
 
+---
+
 #proposition[
   In any directed graph $G = (V, E)$:
   $ sum_(v in V) k^(("in")) (v) = sum_(v in V) k^(("out")) (v) = |E| $
@@ -477,9 +502,14 @@ It then follows that summing over degrees amounts to summing all entries of the 
 
 The definition of degree follows naturally for undirected graphs, by considering that two directed edges $(u,v)$ and $(v,u)$ correspond to a single undirected edge ${u,v}$.
 // TODO: same here
+
+---
+
 #definition(title: [Vertex degree])[
   The *degree* of a vertex $u in V$ in an undirected graph $G = (V, E)$ is the number of edges incident with it, except that a loop contributes twice to the degree of that vertex. The degree of a vertex $u$ is denoted by $k(u)$.
 ]
+
+---
 
 #proposition[
   Let's consider an undirected graph $G$ and its adjacency matrix $A$ associated to the ordering $v_1, v_2, ..., v_(|V|)$ of its vertex set $V$.
@@ -493,6 +523,8 @@ The definition of degree follows naturally for undirected graphs, by considering
 
 And, as a special case of @thm-walk-count-adj-power:
 
+---
+
 #proposition[
   Let's consider an undirected graph $G$ and its adjacency matrix $A$ associated to the ordering $v_1, v_2, ..., v_(|V|)$ of its vertex set $V$. Then
   $
@@ -504,14 +536,14 @@ And, as a special case of @thm-walk-count-adj-power:
 
 We can then get a similar result as @prop-handshaking-dir, which is known as the handshaking theorem.
 
-#theorem(title: "The handshaking theorem", slide-break: false)[
+#theorem(title: "The handshaking theorem")[
   In any undirected graph $G = (V, E)$, we have that
   $ sum_(v in V) k(v) = 2|E| $
 ]
 
 #slidebreak()
 
-#remark[
+#remark-block[
   This also holds for undirected graphs with loops, thanks to the convention we took to consider a self-loop as incident twice to its vertex.
 ]
 
@@ -535,7 +567,7 @@ The notion of degree also allows us to define a very special kind of graph.
 
 // TODO: remove
 
-#definition(title: [Regular graph], slide-break: false)[
+#definition(title: [Regular graph])[
   A *k-regular graph* is an undirected graph whose vertices all have the same degree $k$.
 ]
 
@@ -543,11 +575,13 @@ The notion of degree also allows us to define a very special kind of graph.
 
 The notion of degree also gets naturally generalised to the case of weighted graphs.
 
-#definition(title: [Vertex in/out-strength], slide-break: false)[
+#definition(title: [Vertex in/out-strength])[
   Let $G$ be a weighted directed graph $G = (V, E, omega)$, and let $u in V$.
   The *in-strength* $s^(("in")) (u)$ of $u$ is the sum of the weights of edges whose head is $u$.
   The *out-strength* $s^(("out")) (u)$ of $u$ is the sum of the weights of edges whose tail is $u$.
 ]
+
+---
 
 #definition(title: [Vertex strength])[
   Let $G$ be a weighted undirected graph $G = (V, E, omega)$, and let $u in V$.
@@ -581,13 +615,15 @@ $
 where $x$ is a vector of centrality scores, which is an eigenvector of $A$ associated to the eigenvalue $c$!
 And from the Perron-Frobenius theorem from linear algebra, we know that since $A$ has non-negative values, if we want our centralities to all be non-negative, $c$ must be the largest eigenvalue.
 
+---
+
 #definition(title: [Eigenvector centrality])[
   Given a simple undirected graph represented by an adjacency matrix $A$, the eigenvector centrality of vertex $i$ is the $i^"th"$ element of one of $A$'s leading eigenvectors.
 ]
 
 #slidebreak()
 
-#remark[
+#remark-block[
   - The point of centralities is to compare vertices, so the same eigenvector should be considered for all of them!
   - To generalise to directed networks, some small tweaks are needed: see Sections 7.1.2-3 in Newman.
 ]
@@ -597,11 +633,13 @@ And from the Perron-Frobenius theorem from linear algebra, we know that since $A
 
 A second way to account for the global graph context to quantify a vertex' centrality is to use shortest paths.
 
-#definition(title: [Vertex betweenness: simple], slide-break: false)[
+#definition(title: [Vertex betweenness: simple])[
   The betweenness centrality of a vertex is the number of shortest paths between pairs of other vertices which pass through it.
 ]
 
 However, as mentioned above, there may be more than one shortest path between a pair of vertices.
+
+---
 
 #definition(title: [Vertex betweenness: full])[
   The betweenness centrality of a vertex is the number of shortest paths between pairs of other vertices which pass through it, where we weight each path by the number of shortest paths between each pair of vertices:
@@ -613,13 +651,13 @@ However, as mentioned above, there may be more than one shortest path between a 
 
 A strength of betweenness is that it not only characterises the importance of vertices, but of edges too!
 
-#definition(title: [Edge betweenness], slide-break: false)[
+#definition(title: [Edge betweenness])[
   The betweenness centrality of an edge is the number of shortest paths passing through it, where we consider paths between all connected vertex pairs, weighting multiple shortest paths appropriately.
 ]
 
 #slidebreak()
 
-#remark[
+#remark-block[
   This edge centrality is linked to the #link("https://smg.media.mit.edu/library/Granovetter.WeakTies.pdf")["strength of weak ties" theory formulated by the sociologist Mark Granovetter], which suggests that weak social relationships are central for the diffusion of information in a network (in very rough terms).
 ]
 
@@ -630,10 +668,12 @@ A strength of betweenness is that it not only characterises the importance of ve
 
 The binary relation between vertices we've seen in @def-connected-vertices can be used to perform a similar binary characterisation, but about the whole graph.
 
-#definition(title: [Graph connectedness], slide-break: false)[
+#definition(title: [Graph connectedness])[
   An undirected graph is said to be *connected* if every one of its vertices is connected to every other.
   A disconnected graph can be partitioned into connected subgraphs, also known as *connected components*.
 ]
+
+---
 
 #definition[
   A directed graph $G=(V,E)$ is
@@ -693,7 +733,7 @@ The binary relation between vertices we've seen in @def-connected-vertices can b
 
 One way to quantify a graph's connectivity is to check how easy it is to split a graph into separate components.
 
-#definition(title: [Graph cuts], slide-break: false)[
+#definition(title: [Graph cuts])[
   A *cut edge* or *bridge* of a graph $G$ is an edge whose removal produces a graph with more connected components than in $G$.
 
   A *cut vertex* or *articulation point* of a graph $G$ is a vertex whose removal (together with those edges incident with it) produces a graph with more connected components than in $G$.
@@ -707,7 +747,7 @@ Counting the minimum number of cut edges/vertices necessary to create $k$ compon
 
 When looking at individual vertices instead, their connectivity can be quantified by counting the number of walks which connect them.
 
-#theorem(slide-break: false)[
+#theorem[
   Let $G$ be a graph with adjacency matrix $A$ with respect to the ordering $v_1, v_2, ..., v_(|V|)$ of its vertex set.
   The number of distinct oriented walks of length $l >= 1$ that start at $v_i$ and end at $v_j$ is given by the entry $(i, j)$ of the matrix $A^l$.
 ] <thm-walk-count-adj-power>
@@ -743,7 +783,7 @@ When looking at individual vertices instead, their connectivity can be quantifie
 
 #slidebreak()
 
-#remark[
+#remark-block[
   Connectivity between two vertices is better characterised by computing the number of _paths_ joining them.
   However, counting paths is a *much* harder problem, as illustrated in #link("https://www.youtube.com/watch?v=Q4gTV4r0zRs")[this life-changing video].
   // ref 8.7 of Newman
@@ -753,7 +793,7 @@ When looking at individual vertices instead, their connectivity can be quantifie
 === Bipartiteness
 
 
-#theorem(slide-break: false)[
+#theorem[
   If a simple graph $G$ contains a cycle of odd length, then it is not bipartite.
 ]
 
@@ -779,13 +819,13 @@ For that, we can look into the lengths of shortest paths, and for instance compu
 
 Alternatively, we can consider its longest shortest path.
 
-#definition(title: [Graph diameter], slide-break: false)[
+#definition(title: [Graph diameter])[
   The diameter of a graph is the length of its longest shortest path, or in other words, the distance between its farthest vertices, in terms of shortest path length.
 ]
 
 #slidebreak()
 
-#remark[
+#remark-block[
   The graph diameter is what's behind the idea of the "six degrees of separation": the fact that if you build the graph of social connections between people, its diameter is equal to 6 (or at least, in a famous experiment made by Stanley Milgram, for more see #link("https://www.youtube.com/watch?v=CYlon2tvywA")[this video]).
 ]
 
@@ -795,12 +835,14 @@ Alternatively, we can consider its longest shortest path.
 We already saw how to check how well connected a graph is, using cut edges and vertices (@def-cut-ev).
 A complementary, easier way to quantify that is to count how many edges the graph has, and compare it to the maximum it could have.
 
+---
+
 #definition(title: [Graph density])[
   The density $rho$ of a graph is the fraction of possible edges which are actually present in the graph.
   In other words, it is equal to the number of edges present in the graph divided by the number of edges of the corresponding complete graph.
 ]
 
-#remark[
+#remark-block[
   The density can be thought of as the probability that two vertices picked from the graph uniformly at random are connected by an edge.
 ]
 
@@ -825,12 +867,16 @@ More interesting would be to also quantify how well-connected the neighbours of 
 In terms of social networks, this is saying how much the "the friend of my friend is my friend" rule holds.
 Let's start with a couple of definitions to help us think about this.
 
+---
+
 #definition(title: [Triads and triangles])[
   Given a simple undirected graph $G = (V, E)$
   - a *triad* is a connected subgraph of $G$ which contains three vertices,
   - a *triangle* is a triad which is complete.
 ]
 // example: is this a triad? with an ill-defined subgraph.
+
+---
 
 #proposition[
   - Considering a vertex $u in V$ of degree at least 2, the subgraph comprising $u$ and two of its neighbours is by definition a triad.
@@ -851,9 +897,11 @@ We thus wish to quantify the tendency for _triadic closure_ around each vertex.
 
 For a single vertex, this is quantified by the local clustering coefficient.
 
-#definition(title: [Local clustering coefficient], slide-break: false)[
+#definition(title: [Local clustering coefficient])[
   Given a simple undirected graph $G = (V, E)$, the local clustering coefficient $C_u$ of a vertex $u in V$ is the proportion of triads it is a part of which are closed.
 ]
+
+---
 
 #proposition[
   Given an adjacency matrix $A$ for $G$ and a vertex $v_i$ such that $k(v_i) >= 2$,
@@ -863,7 +911,7 @@ For a single vertex, this is quantified by the local clustering coefficient.
 ]
 // why l < j: because otherwise have to divide by 2, since would consider both (j,l) and (l,j), which are the same edge since graph is undirected.
 
-#remark[
+#remark-block[
   A vertex with low clustering can be seen as central in its neighbourhood, since it means information flowing in this neighbourhood would need to pass through it to propagate.
   Local clustering can thus be seen as a more local version of betweenness, as the latter measures the importance of a vertex for the flow of information over the whole connected graph.
 ]
@@ -874,10 +922,14 @@ To quantify this tendency across the whole graph, one could first average local 
 This is not always the best choice though, as it gives the same importance to all vertices, irrespective of their degree.
 An alternative is to compute the following:
 
+---
+
 #definition(title: [Global clustering coefficient])[
   Given a simple undirected graph $G = (V, E)$, the global clustering coefficient $C$ of $G$ is the fraction of triads which are closed in the whole graph.
 ]
 
+
+---
 
 #proposition[
   Given an adjacency matrix $A$ for $G$,
@@ -908,6 +960,8 @@ An alternative is to compute the following:
 We might also go one step further, and wonder if the friend of two of my friends also tends to be my friend.
 Or, any number of steps further, using the following generalisation.
 
+---
+
 #definition(title: [$k$-cliques])[
   Given a simple undirected graph $G = (V, E)$, a $k$-clique ($k >= 2$) is a subgraph of $G$ which contains $k$ vertices and is complete.
 ]
@@ -917,6 +971,8 @@ Cliques in a graph thus define highly cohesive groups of vertices, which can be 
 #slidebreak()
 
 Another useful generalisation resides not in the size of the subgraph, but in how densely connected it is.
+
+---
 
 #definition(title: [$k$-cores])[
   Given a simple undirected graph $G = (V, E)$, a $k$-core is a subgraph of $G$ whose vertices are all adjacent to at least $k$ others.
@@ -1077,7 +1133,7 @@ A tree is a special kind of graph which is useful in many applications, especial
 
 === Definitions
 
-#definition(title: [Tree], slide-break: false)[
+#definition(title: [Tree])[
   A *tree* is a simple connected and undirected graph with no cycles.
   A *forest* is a simple undirected graph with no cycles. Each connected component of a forest is a tree.
 ]
@@ -1086,9 +1142,11 @@ A tree is a special kind of graph which is useful in many applications, especial
 
 The natural way to represent a tree is to pick one of its vertices as its root, and place it at its top, with a branching structure going down.
 
-#definition(title: [Rooted tree], slide-break: false)[
+#definition(title: [Rooted tree])[
   A *rooted tree* is a tree $T$ in which one vertex has been designated as the *root* and every edge is directed away from this root.
 ]
+
+---
 
 #definition(title: [Rooted tree vertices])[
   Let's consider a rooted tree $T$.
@@ -1194,12 +1252,14 @@ Thus, the arrows indicating the edge directions all point down, and can be omitt
 
 The most important property of trees follows.
 
-#theorem(slide-break: false)[
+#theorem[
   A graph $G = (V, E)$ is a tree if and only if there exists a unique path between any pair of vertices.
 ]
 
 It comes naturally from the fact that if we add a second path between any pair of vertices of a tree, we create a cycle.
 It is central because it means many problems are very simple on trees, notably those related to shortest paths.
+
+---
 
 #theorem[
   1. The simple graph $G$ is a tree if and only if it is connected and, if we remove any edge, we obtain a disconnected graph.
@@ -1213,11 +1273,15 @@ More specifically, to grow a tree:
 1. Start from the trivial tree $T = ({r}, emptyset)$, where $r$ is the root vertex.
 2. Given $T = (V, E)$, add a new vertex $u$ and a new edge ${u, v}$ where $v in V$.
 
+---
+
 #theorem[
   Any graph obtained by using the preceding procedure is a tree, and any tree can be obtained in this way.
 ]
 
 The validity of this growing procedure also leads to the following property, which follows by induction.
+
+---
 
 #theorem[
   Any tree with $n$ vertices has $n - 1$ edges.
@@ -1225,6 +1289,8 @@ The validity of this growing procedure also leads to the following property, whi
 
 And the converse is also true!
 If we suppose a connected graph with $n$ vertices and $n-1$ edges is not a tree, then it means we can remove edges from this graph to destroy existing cycles, and thus create a tree, which would have fewer than $n-1$ edges, which contradicts the above theorem.
+
+---
 
 #theorem[
   If $G$ is a simple undirected graph with $n$ vertices, then the following statements are equivalent:
@@ -1238,7 +1304,7 @@ If we suppose a connected graph with $n$ vertices and $n-1$ edges is not a tree,
 
 === Spanning trees
 
-#definition(title: [Spanning tree], slide-break: false)[
+#definition(title: [Spanning tree])[
   A *spanning tree* of a connected graph $G$ is a subgraph of $G$ that is a tree containing all vertices of $G$.
 ]
 
@@ -1247,7 +1313,7 @@ If we suppose a connected graph with $n$ vertices and $n-1$ edges is not a tree,
 The most basic way to build a spanning tree is to remove edges from a graph to destroy its cycles, without removing vertices.
 This idea is the basis on which we can prove the following.
 
-#theorem(slide-break: false)[
+#theorem[
   A simple graph is connected if and only if it has a spanning tree.
 ]
 
@@ -1358,7 +1424,7 @@ It can be formally written as follows.
 
 #slidebreak()
 
-#remark[
+#remark-block[
   We already saw a variant of breadth-first search: Dijkstra's algorithm (@alg-dijkstra)!
 ]
 
@@ -1452,7 +1518,7 @@ The reason it's called depth-first can be directly understood from this figure: 
 
 #slidebreak()
 
-#remark[
+#remark-block[
   This algorithm is a very basic recursive algorithm, whose output (a growing tree), also turns out to be #link("https://recursion.vercel.app/")[the way you can visualise _any_ recursive algorithm].
   The reason is that every recursion depth level directly corresponds to a depth level of the rooted tree being grown.
 ]
@@ -1469,20 +1535,12 @@ For example, they can be used to find paths and circuits in a graph, to determin
 A graph may admit many spanning trees, all with the same number of edges according to @thm-tree-nr-edges, so a priori equivalent.
 However, for weighted graphs, some might be more optimal, in a certain sense.
 
-#definition(slide-break: false)[
+#definition[
   A *minimum-weight spanning tree* of a connected weighted graph $G = (V, E, omega)$ is a spanning tree $T = (V, A)$ of $G$ such that $omega(A) = sum_(e in A) omega(e)$ takes the minimum possible value.
 ]
 
 Thus, if the weights encode some form of cost to traverse edges, as in the shortest path problem, finding a minimum-weight spanning tree gives an optimal way to fully traverse a graph.
 
-
-#definition[
-  A *greedy algorithm* to solve a given problem is an algorithm that when presented with a choice, always selects what seems to be the best option at this given moment.
-]
-
-#remark[
-  There is no guarantee that selecting the best option at each step, so the one that's best _locally_, leads to a _globally_ optimal solution in the end.
-]
 
 #slidebreak()
 
@@ -1536,13 +1594,15 @@ It stops when $abs(V)-1$ edges have been added.
 Again, an #link("https://upload.wikimedia.org/wikipedia/commons/b/bb/KruskalDemo.gif")[image] is worth a thousand words.
 
 
+---
+
 #theorem[
   Given a connected weighted graph $G = (V, E, omega)$, Kruskal's algorithm produces a minimum-weight spanning tree of $G$.
 ]
 
 #slidebreak()
 
-#remark[
+#remark-block[
   In both cases,
   - more than one edge may have the same weight,
   - which means that the minimum-weight spanning tree might not be unique.

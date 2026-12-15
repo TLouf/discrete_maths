@@ -1,5 +1,4 @@
 #import "../assets/theory_template.typ": *
-#show: theory
 
 
 = Elementary number theory
@@ -7,6 +6,8 @@
 #fa-book() This chapter overlaps with sections 4.1, 4.3, 4.4, 4.5 and 4.6 of Rosen.
 
 #slidebreak()
+
+// TODO: at some point, ask if know any way to divide integers into groups? like into 2 groups? + show *the clock*
 
 == Integer divisibility
 
@@ -38,7 +39,7 @@ However, the result of dividing two integers is not necessarily an integer!
 
 #slidebreak()
 
-#remark[
+#remark-block[
   - Every nonzero integer divides $0$:
     $
       forall a in ZZ without {0}, 0 = a dot 0 #h(1em) (q = 0).
@@ -54,6 +55,8 @@ However, the result of dividing two integers is not necessarily an integer!
 ]
 
 
+---
+
 #theorem[
   Let $a, b, c$ be integers. Then:
   1. If $a divides b$ and $a divides c$, then $a divides (b + c)$.
@@ -65,6 +68,8 @@ However, the result of dividing two integers is not necessarily an integer!
 ] <thm-divides>
 
 
+---
+
 #theorem[
   If $a divides b_i$ for $i = 1, ..., N$, then $a divides sum_(i=1)^N u_i dot b_i$ for all $u_i in ZZ$. In other words, an integer divides any linear combination with integer coefficients of its multiples.
 ]
@@ -72,11 +77,15 @@ However, the result of dividing two integers is not necessarily an integer!
 What if an integer does not divide another?
 Then we need to involve a remainder.
 
+---
+
 #theorem(title: "The Division Algorithm")[
   Let $a$ and $b != 0$ be two integers. Then there exists a unique pair of integers $q$ and $r$ such that
   $ a = q dot b + r quad "with" 0 <= r < |b| $
 ] <thm-division-algo>
 // existence p.362
+
+---
 
 #definition[
   In the equality given in @thm-division-algo:
@@ -93,7 +102,7 @@ Then we need to involve a remainder.
 
 #slidebreak()
 
-#remark[
+#remark-block[
   $mod$ is called the modulo or remainder operation, and $"div"$ the floor division or quotient operation. They both have associated symbols in most programming languages (respectively `%` and `//` in python, for instance).
 ]
 // Rosen ex.24
@@ -112,7 +121,7 @@ For example, to answer the question "What day of the week will we be 10 days fro
 
 We've already seen the operation notation $r = a mod b$, but to perform modular arithmetic we need to introduce a related notation, which involves a relation instead.
 
-#definition(title: "Congruence", slide-break: false)[
+#definition(title: "Congruence")[
   Let $a, b in ZZ$, and $m in NN^*$.
   Then $a$ and $b$ are said to be congruent modulo $m$ if $m divides (a - b)$.
   This relation is denoted as $a equiv b (mod m)$.
@@ -123,6 +132,8 @@ We've already seen the operation notation $r = a mod b$, but to perform modular 
 
 $a equiv b (mod m)$ and $a mod m = b$ include different uses of "$mod$"": in the first it represents a relation, while it represents an operation in the second.
 However, this shared notation comes from the fact that the relation and the operation are closely related.
+
+---
 
 #theorem[
   Let $a,b in ZZ$ and $m in NN^*$.
@@ -143,7 +154,7 @@ However, this shared notation comes from the fact that the relation and the oper
 #slidebreak()
 
 From the definition of divisibility, we can directly get that:
-#theorem(slide-break: false)[
+#theorem[
   Let $a,b in ZZ$ and $m in NN^*$.
   $a$ and $b$ are congruent modulo $m$ if and only if there is an integer $q$ such that $a = q dot m + b$, that is:
   $
@@ -157,7 +168,7 @@ From the definition of divisibility, we can directly get that:
 
 Let's now see how operations between congruent integers go.
 
-#theorem(slide-break: false)[
+#theorem[
   Let $m$ be a positive integer. If $a_1 equiv b_1 (mod m)$ and $a_2 equiv b_2 (mod m)$, then:
   - $a_1 plus.minus a_2 equiv b_1 plus.minus b_2 (mod m)$.
   - $a_1 dot a_2 equiv b_1 dot b_2 (mod m)$.
@@ -215,7 +226,7 @@ Also since $a equiv (a mod m) (mod m)$, we get that:
 
 To study operations involving congruences properly, let's first see how they define particular sets of integers with their own arithmetic.
 
-#theorem(slide-break: false)[
+#theorem[
   For each positive integer $m$, the binary relation $equiv (mod m)$ is an equivalence relation, as defined in @sec-equiv-rels.
 ] <thm-mod-is-equiv>
 
@@ -267,6 +278,8 @@ A good way to visualize this relation is to imagine that the straight line of in
 
 This is equivalent to defining the quotient set we'll introduce below!
 
+---
+
 #definition(title: "Congruence classes")[
   We define the congruence classes modulo $m$ as
   $ [r]_m = {b in ZZ | b equiv r (mod m)} = {q dot m + r | q in ZZ} $
@@ -277,14 +290,14 @@ This is equivalent to defining the quotient set we'll introduce below!
 It follows from @thm-mod-is-equiv that congruence classes are equivalence classes.
 Thus, to a given modulo $m$ correspond $m$ distinct equivalence classes.
 And from @thm-equiv-classes-partition follows that:
-#theorem(slide-break: false)[
+#theorem[
   For any positive integer $m$, the congruence classes modulo $m$ form a partition of $ZZ$.
 ]
 
 #slidebreak()
 
 We can then define the set of the "simplest" representatives of these congruence classes: those corresponding to a quotient $q$ equal to zero.
-#definition(slide-break: false)[
+#definition[
   For any positive integer $m$, we define
   $ ZZ_m = {r in ZZ | 0 <= r <= m - 1} = {0, 1, dots, m-1} $
 ]
@@ -339,6 +352,8 @@ That is, for any $x,y in ZZ_m$:
 Multiplicative inverses do not appear here, simply because they do not always exist in $ZZ_m$.
 For instance, there is no multiplicative inverse of 2 modulo 6, as you can verify.
 
+---
+
 #definition(title: [Multiplicative inverse])[
   An element $r in ZZ_m$ has a multiplicative inverse modulo $m$ if there is an element $s in ZZ_m$ such that $r dot s equiv 1 (mod m)$.
 ] <def-mult-inv-mod>
@@ -349,24 +364,28 @@ We will return to multiplicative inverses later on.
 
 === Definitions
 
-#definition(title: "Greatest common divisor", slide-break: false)[
+#definition(title: "Greatest common divisor")[
   Let $a, b$ be integers which are not both zero. The largest positive integer $d$ that divides both $a$ and $b$ is called the *greatest common divisor* of $a$ and $b$. It is denoted by $gcd(a, b)$.
 ]
 
 #slidebreak()
 
-#remark[
+#remark-block[
   - The case $a = b = 0$ is excluded because any integer divides $0$.
   - $gcd(0, a) = |a|$ for all nonzero integers $a$.
   - $gcd(a, b) = gcd(abs(a), abs(b))$
 ]
 
 
+---
+
 #definition(title: "Relative primes")[
   Two integers $a$ and $b$ are *relatively prime* if $gcd(a, b) = 1$.
 
   The integers $a_1, a_2, ..., a_n$ are pairwise relatively prime if $gcd(a_i, a_j) = 1$ for any $1 <= i < j <= n$.
 ]
+
+---
 
 #definition(title: "Least common multiple")[
   The *least common multiple* of two natural numbers $a, b$ is the smallest natural number $m$ that is divisible by both $a$ and $b$, that is $a divides m$ and $b divides m$. It is denoted by $"lcm"(a, b)$.
@@ -377,7 +396,7 @@ We will return to multiplicative inverses later on.
 
 The $gcd$ can be obtained systematically using the following lemma.
 
-#lemma(title: [Euclid's lemma], slide-break: false)[
+#lemma(title: [Euclid's lemma])[
   Given the integers $a$, $b != 0$, $q$ and $r$, such that $a = q dot b + r$ with $0 <= r < |b|$, then $gcd(a, b) = gcd(b, r)$.
 ] <lma-euclid-algo>
 // proof using @thm-divides
@@ -414,7 +433,7 @@ $
 
 The $lcm$ is then straightforward to compute since we can use the following theorem.
 
-#theorem(slide-break: false)[
+#theorem[
   If $a, b$ are two natural numbers, then
   $ gcd(a, b) dot "lcm"(a, b) = a dot b $
 ]
@@ -422,7 +441,7 @@ The $lcm$ is then straightforward to compute since we can use the following theo
 
 === How to use them in modular arithmetic
 
-#theorem(title: "Bézout's Identity", slide-break: false)[
+#theorem(title: "Bézout's Identity")[
   If $a$ and $b$ are two integers not simultaneously zero, then their $gcd$ can be written as a linear combination of these two integers. In other words:
   $ exists (x, y) in ZZ^2, gcd(a, b) = a dot x + b dot y $
 ] <thm-bezout>
@@ -441,7 +460,7 @@ The $lcm$ is then straightforward to compute since we can use the following theo
     r_(n-1) & = q_n dot r_(n) => r_(n) = gcd(a, b)
   $
 
-  #slidebreak()
+  ---
 
   Then,
   $
@@ -454,7 +473,7 @@ The $lcm$ is then straightforward to compute since we can use the following theo
   $
 ]
 
-#remark[
+#remark-block[
   Bézout's identity does not imply that the integers $x$ and $y$ are unique.
 ]
 
@@ -462,7 +481,7 @@ The $lcm$ is then straightforward to compute since we can use the following theo
 
 The identity allows us to redefine the $gcd$ through the following theorem.
 
-#theorem(slide-break: false)[
+#theorem[
   Let $a$ and $b$ be two integers not simultaneously zero with $gcd(a, b) = d$.
 
   An integer $c$ can be written in the form $a dot x + b dot y$ for some integers $x$ and $y$ if and only if $c$ is a multiple of $d$.
@@ -496,6 +515,8 @@ And as a direct consequence, to redefine relatively-prime integers through the f
 ] <cor-rel-prime-div>
 // TODO: proofs?
 
+---
+
 #theorem[
   Let $a, b, c$ be integers, and $m$ a positive integer relatively prime to $c$. Then
   $
@@ -505,7 +526,7 @@ And as a direct consequence, to redefine relatively-prime integers through the f
 
 #slidebreak()
 
-#remark[
+#remark-block[
   - This theorem allows us to divide by a common factor $c$ both sides of the sign $equiv$ whenever $c$ and the modulus $m$ are relatively prime.
   - If $c$ and $m$ are not relatively prime, then the correct result is:\
     Let us write $m = p dot c$ for positive integers $p, c$, and let $a, b$ be integers. If $a dot c equiv b dot c (mod p dot c)$, then $a equiv b (mod p)$.
@@ -516,16 +537,18 @@ And as a direct consequence, to redefine relatively-prime integers through the f
 
 === Definition
 
-#definition(title: "Prime numbers", slide-break: false)[
+#definition(title: "Prime numbers")[
   A natural number $p > 1$ is called a *prime number* if its only positive divisors are $1$ and itself.
 
   A natural number $p > 1$ that is not prime is called *composite*.
 ]
 
-#remark[
+#remark-block[
   The natural number $1$ is not prime.
   The first prime number is $2$, and the other prime numbers are odd natural numbers $(3, 5, 7, 11, ...)$.
 ]
+
+---
 
 #theorem(title: "Euclid")[
   There are infinitely many prime numbers.
@@ -540,7 +563,7 @@ And as a direct consequence, to redefine relatively-prime integers through the f
 
 Since a prime only has $1$ and itself as divisors, the $gcd$ of a prime and any other number can only be $1$ or the prime. Thus:
 
-#lemma(slide-break: false)[
+#lemma[
   Let $p$ be a prime number, and let $a$ be an integer.
   Then, either $p divides a$, or $p$ and $a$ are relatively prime.
 ]
@@ -549,10 +572,12 @@ Since a prime only has $1$ and itself as divisors, the $gcd$ of a prime and any 
 
 And using @cor-rel-prime-div, we can then get that:
 
-#lemma(slide-break: false)[
+#lemma[
   If $p$ is prime and $p | display(product_(i=1)^n) a_i$, where each $a_i$ is an integer, then $p divides a_i$ for some $i$.
 ] <lm-prime-div-prod>
 which leads us to a crucial result...
+
+---
 
 #theorem(title: "The Fundamental Theorem of Arithmetic")[
   Every natural number $n > 1$ can be written uniquely as a product of primes
@@ -591,13 +616,13 @@ which leads us to a crucial result...
 
 #slidebreak()
 
-#remark[If you're curious as to why this theorem is _fundamental_, you can check out #link("https://www.youtube.com/watch?v=46E0-XJuAXs")[this nice video].]
+#remark-block[If you're curious as to why this theorem is _fundamental_, you can check out #link("https://www.youtube.com/watch?v=46E0-XJuAXs")[this nice video].]
 
 #slidebreak()
 
 This theorem first allows us to prove another that makes it easier to determine if an integer is prime.
 
-#theorem(slide-break: false)[
+#theorem[
   The positive integer $n$ is a composite number if and only if $n$ can be divided by some prime number $p <= sqrt(n)$.
 ]
 
@@ -606,6 +631,8 @@ This theorem first allows us to prove another that makes it easier to determine 
 #slidebreak()
 
 The prime factorization also helps obtaining the $gcd$ and $lcm$ of two integers.
+
+---
 
 #proposition[
   If the integers $a, b > 1$ can be factorized in the form
@@ -628,7 +655,7 @@ The prime factorization also helps obtaining the $gcd$ and $lcm$ of two integers
 Results on primes can also be used to compute the remainder of divisions of some very high numbers, even when they can't be stored in a computer's memory.
 How? Using the following.
 
-#theorem(title: "Fermat's little theorem", slide-break: false)[
+#theorem(title: "Fermat's little theorem")[
   Let $p$ be a prime number and $y$ any integer. Then, if $y equiv.not 0 (mod p)$, we have
   $ y^(p-1) equiv 1 (mod p) $
 ] <thm-fermat-little>
@@ -645,6 +672,8 @@ How? Using the following.
 
 But what if the divisor is not prime?
 Then, @thm-fundamental-arithmetic comes to the rescue, paired with the following.
+
+---
 
 #theorem(title: [Chinese remainder theorem])[
   Let $m_1, m_2, dots, m_n in NN without {0,1}$ be pairwise relative primes, and $a_1, a_2, dots, a_n in NN$. Then the system
@@ -668,6 +697,8 @@ Then, to solve $y^n equiv x (mod m)$, we factor $m$ into primes $m_i$, and then 
 
 Being able to solve linear equations is fundamental to many problems of calculus or linear algebra, and the same is true for linear _congruence_ equations in number theory.
 
+---
+
 #definition[
   A linear congruence equation is a congruence modulo $m$ of the form
   $ a dot x equiv b (mod m) $
@@ -685,6 +716,8 @@ $
 The solutions $x$ are then all integers congruent to $a^(-1) dot b$ modulo $m$.
 But let's first see when we can get such an inverse.
 
+---
+
 #theorem[
   An element $r in ZZ_m$ has a multiplicative inverse if and only if $r$ and $m$ are relatively prime.
 ]
@@ -695,6 +728,8 @@ But let's first see when we can get such an inverse.
 
 Here's why we stopped right after introducing multiplicative inverses above: we needed to introduce relatively prime numbers before being able to condition their existence.
 
+---
+
 #theorem[
   For any $r in ZZ_m$, if its multiplicative inverse exists, then it is unique modulo $m$.
 ]
@@ -703,7 +738,7 @@ Here's why we stopped right after introducing multiplicative inverses above: we 
   Since the inverse of $r$ modulo $m$ is unique when it exists, it will be denoted by $r^(-1)$.
 ]
 
-#remark[
+#remark-block[
   For small values of $m$ finding a multiplicative inverse is straightforward: we can simply multiply $a$ by $2, dots, m-1$ until the result exceeds a multiple of $m$ by $1$.
 
   For higher $m$, we can rather use Bézout (@thm-bezout) to find coefficients $x$ and $y$ such that
@@ -717,7 +752,7 @@ Here's why we stopped right after introducing multiplicative inverses above: we 
 
 We can thus provide the following way to solve linear congruence equations.
 
-#theorem(slide-break: false)[
+#theorem[
   If $a$ and $m$ are relatively prime integers, then the linear congruence equation
   $ a dot x equiv b (mod m) $
   has a unique solution modulo $m$, which is $x_0 = (a^(-1) dot b) mod m$, where $a^(-1)$ is the inverse of $a$ modulo $m$.

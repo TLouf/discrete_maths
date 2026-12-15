@@ -1,20 +1,25 @@
 #import "../assets/theory_template.typ": *
-#show: theory
 
 
 = Counting
 
+// TODO: ask birthday question at start of class
+
 #fa-book() This chapter overlaps with sections 6.1, 6.2, 6.3, 6.4, 6.5 of Rosen.
 
-#slidebreak()
+---
 
 The *goal of counting* is basically to determine the cardinality of certain finite sets.
 This is much more useful than it sounds.
 For instance, a fundamental way to compute discrete probabilities is to count in how many ways a given event can occur, and divide it by the total number of possible alternatives.
 
+---
+
 #definition[
   Two sets $A$ and $B$ have the same cardinality if and only if there exists a bijective function $f : A -> B$.
 ] <def-same-card-bij>
+
+---
 
 #definition(title: [Countable sets])[
   A set that is either finite or has the same cardinality as the set $NN$ is called *countable*.
@@ -29,11 +34,11 @@ Suppose that a meal can be broken down into a first and second course.
 Let's assume we have $n_1$ recipes for the first course and $n_2$ for the second.
 If any combination of first and second course is deemed acceptable, then we have $n_1 dot n_2$ ways to prepare a whole meal.
 
-// represent graphically by drawing the two sets and, for each element of the first set, all the links to all elements of the second.
+represent graphically by drawing the two sets and, for each element of the first set, all the links to all elements of the second.
 
 #slidebreak()
 
-#remark[
+#remark-block[
   The condition above can be rephrased as "if the choice of second course is independent from the choice of first course".
   "Independent" is a word you'll hear again in probability theory.
   This is no coincidence!
@@ -44,12 +49,16 @@ If any combination of first and second course is deemed acceptable, then we have
 The recipes for the first and second course can be seen as the members of two sets, which can be combined together through the Cartesian product of these two sets.
 This is the idea behind the product rule stated below.
 
+---
+
 #proposition(title: "The basic product rule")[
   If $A$ and $B$ are two finite sets, then
   $ abs(A times B) = abs(A) dot abs(B) $
 ]
 
 This can be directly generalised to an arbitrary number of sets.
+
+---
 
 #proposition(title: "The generalised product rule")[
   If $A_1, A_2, ..., A_m$ are finite sets, then
@@ -68,6 +77,8 @@ This can be directly generalised to an arbitrary number of sets.
 Still with our recipes, imagine that to prepare the same meal, you have $N$ different recipes, but for each of those, you find $d-1$ others which taste the same.
 Then the number of actually different recipes you can taste is $N / d$.
 In terms of sets, this gives
+
+---
 
 #proposition(title: "The division rule")[
   If a finite set $A$ is the union of $n$ pairwise disjoint subsets, each of cardinality $d$, then $abs(A) = n dot d$.
@@ -91,12 +102,16 @@ Let's consider the cuisines of two different countries.
 Let's assume a given ingredient can be prepared in $n_1$ recipes in the first, and in $n_2$ recipes in the second.
 If the two countries do not share a single recipe in common, then someone who knows both cuisines can prepare $n_1 + n_2$ different recipes with this ingredient.
 
+---
+
 #proposition(title: "The basic sum rule")[
   If $A$ and $B$ are two finite and disjoint sets ($A inter B = emptyset$), then
   $ abs(A union B) = abs(A) + abs(B) $
 ]
 
 This can be directly generalised to an arbitrary number of sets.
+
+---
 
 #proposition(title: "The generalised sum rule")[
   If $A_1, A_2, ..., A_m$ are a sequence of finite and pairwise disjoint sets $A_i inter A_j = emptyset$ for all $i != j$, then
@@ -111,6 +126,8 @@ This can be directly generalised to an arbitrary number of sets.
 We can generalise the sum rule by relaxing the assumption we made that the two cuisines do not share a single recipe in common.
 So let's be more agnostic and consider the possibility that they might.
 This leads to the principle of inclusion-exclusion.
+
+---
 
 #proposition(title: "The basic principle of inclusion-exclusion")[
   If $A$ and $B$ are two finite sets, then
@@ -130,7 +147,9 @@ You may see this graphically by drawing a Venn diagram.
 
 The generalisation is less obvious than before, but as hinted by our iterative approach of adding one subset at a time, by induction we get
 
-#proposition(title: "The generalised principle of inclusion-exclusion", slide-break: false)[
+---
+
+#proposition(title: "The generalised principle of inclusion-exclusion")[
   If $A_1, A_2, ..., A_m$ are finite sets, then
   $
     abs(limits(union.big)_(i=1)^m A_i) & = sum_(1 <= i <= m) abs(A_i) - sum_(1 <= i < j <= m) abs(A_i inter A_j) + sum_(1 <= i < j < k <= m) abs(A_i inter A_j inter A_k) \
@@ -149,6 +168,9 @@ Clearly, there are not enough pigeonholes for every pigeon to have its own, whic
 In terms of objects and boxes, this gives
 
 // TODO: trees as in end of 6.1?
+
+---
+
 #proposition(title: [The pigeonhole principle])[
   If $k + 1$ or more objects are placed into $k$ boxes, then there is at least one box containing two or more of the objects.
 ]
@@ -210,11 +232,13 @@ A permutation is basically a way in which elements of a set can be ordered.
 ]
 // illustrate with 4 letters on top, and 4 numbered boxes below, then progressively write number of choices left in each.
 
+---
+
 #proposition(title: [Permutations of $n$ distinct objects])[
   Given $n$ distinct objects, there are $n!$ distinct ordered arrangements (= permutations) of these objects.
 ] <prop-n-permut-distinct>
 
-#remark[
+#remark-block[
   For a set $A$, we can directly say that it has $abs(A)!$ permutations, since its elements are distinct by definition.
 ]
 
@@ -222,18 +246,22 @@ A permutation is basically a way in which elements of a set can be ordered.
 
 We just involved the factorial, that we now properly define.
 
-#definition(title: [Factorial], slide-break: false)[
+---
+
+#definition(title: [Factorial])[
   For all $n in NN$, we define the *factorial* of $n$ as
   $
     n! = n dot (n-1) dot (n-2) dot dots dot 2 dot 1 = product_(k=1)^n k
   $
 ]
 
-#remark[
+#remark-block[
   By convention, $0! = 1$.
 ]
 
 Let us generalise the concept of a permutation by also considering we want to form orderings of size $r <= n$.
+
+---
 
 #definition(title: [Permutation])[
   Given a set of cardinality $n$ and a natural number $r <= n$, an *$r$-permutation* of elements of this set is an ordered arrangement of $r$ elements of this set.
@@ -245,6 +273,8 @@ Let us generalise the concept of a permutation by also considering we want to fo
 
 The result above can then be directly extended, as we simply stop making choices after $r$ steps.
 
+---
+
 #proposition[
   Given a set of cardinality $n$ and a natural number $r <= n$, the number of $r$-permutations we can form from this set is:
   $
@@ -252,7 +282,7 @@ The result above can then be directly extended, as we simply stop making choices
   $
 ]
 
-#remark[
+#remark-block[
   We can get back the result of @prop-n-permut-distinct for $n$-permutations using the convention $0! = 1$.
 ]
 
@@ -260,6 +290,8 @@ The result above can then be directly extended, as we simply stop making choices
 
 If we tweak the permutation process by considering that each choice is independent from the others, we're now allowed to pick any element from the set at every step, even those we've already picked before.
 We're thus allowing repetitions in our permutation, and the number of such permutations is even more straightforward to obtain.
+
+---
 
 #proposition[
   The number of $r$-permutations of a set of $n$ objects with repetition allowed is $n^r$.
@@ -290,6 +322,8 @@ Let's say we now want to know in how many ways we can the shuffle the string $A 
   $
 ]
 
+---
+
 #proposition(title: "Permutations with indistinguishable objects")[
   Given $n$ objects that can classified into $k$ groups of indistinguishable elements, and such that the first group contains $n_1$ indistinguishable elements of type 1, the second group contains $n_2$ indistinguishable elements of type 2, etc, then the number of distinct ordered arrangements of these objects is
   $ n! / (n_1 ! dot n_2 ! dot dots dot n_k !) $
@@ -297,7 +331,7 @@ Let's say we now want to know in how many ways we can the shuffle the string $A 
 
 #slidebreak()
 
-#remark[
+#remark-block[
   By definition of the $n_i$ above, $sum_(i=1)^k n_i = n$.
 ]
 
@@ -309,6 +343,8 @@ What if we now count distinct unordered selections of objects from a set, that i
 This is called a combination.
 If we simply combine all the elements from a set with $n$ elements, by definition of a set there is only one such combination of $n$ elements.
 What's interesting is if we wonder how many combinations of $r < n$ elements from this set of $n$ elements we can form.
+
+---
 
 #definition(title: [Combination])[
   Given a set of cardinality $n$ and $r <= n$, an *$r$-combination* of elements of this set is one of its subsets of cardinality $r$.
@@ -324,14 +360,16 @@ As we've seen above, a set of size $n$ admits $n! / (n-r)!$ permutations of size
 But, once we have an $r$-permutation, this new arrangement itself can be permuted in $P(r,r) = r!$ ways, each of which corresponds to the same subset.
 That's how we can see by the division rule that
 
-#proposition(slide-break: false)[
+---
+
+#proposition()[
   Given a set of cardinality $n$ and a natural number $r <= n$, the number of $r$-combinations we can form from this set is:
   $
     C(n,r) = P(n,r) / r! = n! / (r! (n-r)!)
   $
 ] <prop-r-comb-count>
 
-#remark[
+#remark-block[
   Notice how this does give us $C(n, n) = 1$, using again the convention $0! = 1$.
 ]
 
@@ -339,7 +377,9 @@ That's how we can see by the division rule that
 
 This leads us to introduce some particular integers: the binomial coefficients.
 
-#definition(title: "Binomial coefficients", slide-break: false)[
+---
+
+#definition(title: "Binomial coefficients")[
   For all non-negative integers $n, r in ZZ^+$ such that $0 <= r <= n$, we define the *binomial coefficient* as follows:
   $ binom(n, r) = frac(n!, r!(n-r)!) $
 ]
@@ -350,7 +390,7 @@ This leads us to introduce some particular integers: the binomial coefficients.
   Rewrite $C(n, r)$ and $P(n, r)$ using a binomial coefficient.
 ]
 
-#remark[
+#remark-block[
   The symbol $binom(n, r)$ is read "$n$ choose $r$", as it gives us the number of ways we can choose $r$ distinct elements from a set of size $n$.
   Forming an $r$-combination is thus equivalent to sampling without replacement, to translate our combinatorics approach to the language of statistics.
 ]
@@ -377,7 +417,7 @@ Let's first consider $n$ distinguishable objects to be placed into $k$ boxes thr
   We thus create one of these groups for each of the four players, and a final group with the remaining $52 - 4 dot 5 = 32$ cards.
   This amounts to creating $k=5$ groups, within each of which we can shuffle the cards without changing the distribution.
 
-  #slidebreak()
+  // #slidebreak()
 
   We can thus form a bijective function between the distributions of cards to the players and permutations with indistinguishable objects from @prop-permut_w_rep!
   From @def-same-card-bij, we can therefore use the previous result to get that the total number of ways to distribute the hands is
@@ -388,6 +428,9 @@ Let's first consider $n$ distinguishable objects to be placed into $k$ boxes thr
 ]
 
 We thus get the same result as in @prop-permut_w_rep.
+
+---
+
 #proposition(title: "Distributions of distinguishable objects")[
   The number of distributions of $n$ distinguishable objects into $k$ distinguishable boxes so that each box $i$ receives $n_i$ objects is
   $
@@ -413,6 +456,8 @@ We thus use a *"stars and bars"* representation, which is very commonly used to 
 ]
 
 This is thus a "$(n + k - 1)$ choose $n$" combination!
+
+---
 
 #proposition(title: "Distributions of indistinguishable objects")[
   The number of distributions of $n$ indistinguishable objects into $k$ distinguishable boxes is
@@ -443,7 +488,9 @@ The processes behind the distribution and the combination with repetition can be
 There are many useful identities related to these coefficients.
 One of the most important is Pascal's.
 
-#theorem(title: "Pascal's identity", slide-break: false)[
+---
+
+#theorem(title: "Pascal's identity")[
   $ forall r in ZZ^+, n >= r,binom(n+1, r) = binom(n, r) + binom(n, r-1) $
 ] <thm-pascal-identity>
 
@@ -488,25 +535,26 @@ Pascal's triangle can then be drawn left or centre-aligned, as preferred:
       [1], [], [5], [], [10], [], [10], [], [5], [], [1],
     ),
 
-    // @typstyle off
-    $
-      #pin(1) binom(n, r-1)#pin(2) quad & quad #pin(3)binom(n, r)#pin(4) #v(5em) \
-      & #pin(10)binom(n+1, r)#pin(11)
-
-      #pinit-line((1, 2), 10, start-dy: 15pt, end-dy: -15pt)
-      #pinit-line((3, 4), (10, 11), start-dy: 15pt, end-dy: -15pt)
-    $,
-    // @typstyle off
-    $
-      binom(n, r-1)#pin(12) quad & & quad #pin(13)binom(n, r)#v(5em) \
-      & #pin(20)binom(n+1, r)#pin(21)
-      #pinit-line(12, 20, start-dy: 15pt, end-dy: -15pt)
-      #pinit-line(13, 21, start-dy: 15pt, end-dy: -15pt)
-    $,
+    // Pascal's identity under each triangle. Drawn with cetz rather than pinit:
+    // pinit-line doesn't converge alongside touying.
+    ..for c-x in (2, 1) {
+      (
+        cetz.canvas(length: 1em, {
+          import cetz.draw: *
+          content((0, 0), $binom(n, r-1)$, name: "a")
+          content((4, 0), $binom(n, r)$, name: "b")
+          content((c-x * 2, -3.5), $binom(n+1, r)$, name: "c")
+          line((rel: (0, -0.4), to: "a.south"), (rel: (0, 0.4), to: "c.north"))
+          line((rel: (0, -0.4), to: "b.south"), (rel: (0, 0.4), to: "c.north"))
+        }),
+      )
+    },
   ),
 )
 
 This also allows us to see the symmetry in the binomial coefficients, especially using the centre-aligned representation.
+
+---
 
 #theorem(title: "Symmetry")[
   $ forall r in NN, n >= r, binom(n, r) = binom(n, n-r) = frac(n!, r!(n-r)!) $
@@ -520,7 +568,7 @@ The binomial coefficients also appear in the expansion of some polynomials.
   Let's take the example of the expansion of $(x+y)^3$.
   Its expansion can be seen as a combinatorics problem in which we repeatedly pick either $x$ or $y$ from each parenthesised term of $(x+y)^3 = (x+y)(x+y)(x+y)$ to form a product.
 
-  #slidebreak()
+  // #slidebreak()
 
   This gives us $2^3$ products of the form $x^alpha y^beta$ with $0<= alpha, beta <= 3$, which we then sum.
   We can thus simply count the number of ways to choose $alpha$ times $x$  from the 3 parenthesised terms, which is $binom(3, alpha)$!
@@ -542,6 +590,8 @@ The binomial coefficients also appear in the expansion of some polynomials.
 ]
 
 This leads to the binomial theorem.
+
+---
 
 #theorem(title: "Newton's binomial theorem")[
   Let $x$ and $y$ be two variables, and $n in NN$. Then
@@ -573,7 +623,7 @@ Finally, the binomial theorem together with @prop-r-comb-count enables us the de
 // TODO: multinomial theorem?
 #slidebreak()
 
-#remark[
+#remark-block[
   You will find again the binomial coefficients in the binomial distribution and other distributions in probability theory.
 ]
 
@@ -611,7 +661,7 @@ Finally, the binomial theorem together with @prop-r-comb-count enables us the de
 //   $ n! / (n_1 ! n_2 ! dots n_k !) $
 // ]
 
-// #remark[
+// #remark-block[
 //   You might have noticed by now that this problem is exactly the same as the one of permutations with repetition from @prop-permut_w_rep!
 //   The two problems can be matched by making the following equivalences:
 //   #figure(

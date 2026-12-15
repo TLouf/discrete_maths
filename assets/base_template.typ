@@ -1,18 +1,20 @@
 #import "@preview/pinit:0.2.2": *
 #import "@preview/pavemat:0.2.0": pavemat
 #import "@preview/fontawesome:0.5.0": *
-#import "@preview/codly:1.3.0": *
-#import "@preview/lovelace:0.3.0": *
+// Not `*`: codly 2 exports `range`, `line`, `ref`, `highlight`, `selector`, `themes`, …
+// which shadow Typst built-ins (and touying's `themes`). Use `codly.xxx` instead.
+#import "@preview/codly:2.0.0"
+#import "@preview/lovelace:0.3.1": *
 #import "@preview/equate:0.3.2": equate
 #import "@preview/quick-maths:0.2.1": shorthands
-#import "@preview/cetz:0.4.1"
-#import "@preview/lilaq:0.5.0" as lq
+#import "@preview/cetz:0.5.3"
+#import "@preview/lilaq:0.6.0" as lq
 #import "@preview/itemize:0.2.0" as el
 #import "@preview/booktabs:0.0.3": *
 
 #import "@preview/diagraph:0.3.6": *
 
-#import "@preview/theorion:0.4.1": *
+#import "@preview/theorion:0.6.0": *
 #import "@preview/thmbox:0.3.0": proof
 #import cosmos.rainbow: *
 
@@ -37,12 +39,18 @@
 #let argmax = math.op("argmax", limits: true)
 #let rmat = math.mat.with(align: right)
 #let mathc(x, color) = text(fill: color)[$#x$]
-
-#let important = important-box
-#let notation = remark.with(title: "Notation", icon-name: "pencil")
-#let home = tip-box.with(title: "Check at home", icon-name: "home")
-
-#let question-box = note-box.with(
+#let important = important-block
+#let notation = note-block.with(
+  fill: rgb("#118D8D"),
+  title: "Notation",
+  icon-name: "pencil"
+)
+#let home = note-block.with(
+  fill: rgb("#1A7F37"),
+  title: "Check at home",
+  icon-name: "home"
+)
+#let question-box = note-block.with(
   fill: rgb("#BA0865"),
   title: "Question",
   icon-name: "question",

@@ -1,5 +1,4 @@
 #import "../assets/theory_template.typ": *
-#show: theory
 
 = Sequences
 
@@ -11,15 +10,15 @@
 
 Sequences are basically indexed collections of elements, or, to be more formal:
 
-#definition(title: [Sequence], slide-break: false)[
-  A sequence is a function from a set of indices $I subset.eq NN$ to a set $A$ of elements at each index.
+#definition(title: [Sequence])[
+  A sequence is a function from a set of indices $I subset.eq NN$ to a set $A$ of elements.
   The image in $A$ of the integer $n in I$ is denoted $a_n$, and is called the $n^"th"$ term of the sequence.
   The sequence can be represented as $( a_n )_(n in I)$.
 ]
 
 #slidebreak()
 
-#remark[
+#remark-block[
   There are many ways to represent sequences in computers.
   In python for instance, there are `bytes` (bytes sequences), `str` (character sequences), `list`, `tuple`, or even `range` which #link("https://docs.python.org/3/library/stdtypes.html#sequence-types-list-tuple-range")[are sequence types].
   Note how #link("https://docs.python.org/3/library/collections.abc.html#collections-abstract-base-classes")[even in python] the difference is made between sequences and sets: the `Sequence`'s central method is `__getitem__` --which allows you to retrieve their $n"th"$ element--, which doesn't exist for `Set`, whose central method is `__contains__`, to check if an element is inside the set.
@@ -37,6 +36,8 @@ The terms of a sequence can be defined explicitly, with a closed form...
 ... but not only!
 They may also be defined recursively, that is, providing some initial terms together with a rule that is needed to determine subsequent terms.
 
+---
+
 #definition(title: [Recurrence relation])[
   A *recurrence relation* for the sequence $(a_n)_(n in NN)$ is an equation that expresses $a_n$ in terms of one or more previous terms $a_(n-1), a_(n-2), ..., a_(n-k)$, and possibly $n$.
   The *initial conditions* are the first $k$ terms in the sequence: $a_0, ..., a_(k-1)$; which are necessary to be able to determine all terms of such a sequence.
@@ -48,7 +49,7 @@ They may also be defined recursively, that is, providing some initial terms toge
 
 #slidebreak()
 
-#remark[
+#remark-block[
   - More than one sequence may satisfy the same recurrence relation, hence the importance of initial conditions.
   - From the principle of strong induction (@thm-strong-induction), we know that a recurrence relation together with a set of initial conditions define a unique sequence.
 ]
@@ -61,6 +62,8 @@ For instance, you're not really interested in all movements in your bank account
 
 The two fundamental ways to aggregate a sequence are the summation and products, that we introduce below.
 
+---
+
 #definition(title: [Sequence sum])[
   Given a sequence $(a_n)_(n in I)$ with $I subset.eq NN$, its *sum* is the sum of its terms.
   Very often, we sum over contiguous integers, so $I = {m, m+1, dots, M}$ with $M > m$, and we write it
@@ -71,6 +74,8 @@ The two fundamental ways to aggregate a sequence are the summation and products,
   If $I$ is empty, the sum is $0$.
 ]
 
+
+---
 
 #definition(title: [Sequence product])[
   Given a sequence $(a_n)_(n in I)$ with $I subset.eq NN$, its *product* is the product of its terms.
@@ -86,7 +91,7 @@ The two fundamental ways to aggregate a sequence are the summation and products,
 
 The usual laws of arithmetic apply to these sums and products.
 
-#proposition(slide-break: false)[
+#proposition[
   Let $(x_n)$ and $(y_n)$ be two sequences, $I subset.eq NN$ and $a,b in RR$, then
   $
     sum_(i in I) (a x_n + b y_n) = a sum_(i in I) x_n + b sum_(i in I) y_n
@@ -102,7 +107,7 @@ The usual laws of arithmetic apply to these sums and products.
 We can often prove a closed form for a sum or a product using induction.
 To show it, let's introduce two fundamental kinds of sequences.
 
-#definition(title: [Arithmetic progression], slide-break: false)[
+#definition(title: [Arithmetic progression])[
   An arithmetic progression is a sequence $(a_n)_(n in NN)$ that satisfies the recurrence relation
   $
     a_(n+1) = a_n + d
@@ -110,6 +115,8 @@ To show it, let's introduce two fundamental kinds of sequences.
   where $d in RR$ is called the common difference.
 ]
 
+
+---
 
 #definition(title: [Geometric progression])[
   A geometric progression is a sequence $(a_n)_(n in NN)$ that satisfies the recurrence relation
@@ -123,7 +130,7 @@ To show it, let's introduce two fundamental kinds of sequences.
 
 Then the following can be proven by induction.
 
-#proposition(slide-break: false)[
+#proposition[
   For all $n in NN$ and $r in RR without {1}$:
   $
      "(i)" & sum_(k=0)^n k = (n (n+1)) / 2 \
@@ -142,11 +149,13 @@ In this case, we want to *solve* the recurrence relation, that is, to find the e
 
 Let us first study linear recurrence relations, as they often appear in real-world problems, and can be solved systematically.
 
-#definition(slide-break: false)[
+#definition[
   - A recurrence relation is of *$k^"th"$ order* if $a_n$ can be expressed in terms of its $k$ previous terms $a_(n-1), a_(n-2), ..., a_(n-k)$.
   - A recurrence relation is *linear* if it expresses $a_n$ as a linear combination of its previous terms.
   - A recurrence relation is *homogeneous* if the zero sequence $a_n = 0$ satisfies the relation.
 ]
+
+---
 
 #proposition[
   A $k^"th"$ order linear recurrence relation with constant coefficients is of the form
@@ -158,6 +167,8 @@ Let us first study linear recurrence relations, as they often appear in real-wor
 ]
 
 To gain some intuition on the solution of such recurrence relations, let's start simple.
+
+---
 
 #theorem(title: "Solution of a homogeneous first-order recurrence relation")[
   Let us suppose that the sequence $(a_n)_(n in NN)$ satisfies the recurrence relation
@@ -219,6 +230,8 @@ The characteristic polynomial of a $k^"th"$ order linear recurrence is of degree
 
 Putting everything together, we get the following general result.
 
+---
+
 #theorem(title: "Solution of a linear homogeneous recurrence relation")[
   Let $(a_n)$ be a sequence satisfying a recurrence relation of the form:
   $
@@ -267,6 +280,8 @@ Let us see what this gives in a simple case, with Fibonacci-like recurrences.
 
 What if we now add heterogeneity?
 
+---
+
 #theorem(title: "Solution of a linear nonhomogeneous recurrence relation")[
   Let us consider the linear nonhomogeneous recurrence relation with constant coefficients:
   $ a_n = c_1 a_(n-1) + c_2 a_(n-2) + ... + c_k a_(n-k) + f(n) $
@@ -309,19 +324,23 @@ For instance, $e^x = sum_(n=0)^(+oo) x^n / n!$, so its associated sequence is $a
 We can thus say that $e^x$ _generates_ this sequence, in the sense that it can tell you the values of all its terms.
 Contrary to what you've seen previously in calculus though, here we do things the other way around: we start from a sequence and try to find its generating function.
 
+---
+
 #definition[
   The *generating function* (GF) associated to the sequence $(a_n)_(n in NN)$ is a function $G$ which can be written as a formal power series with the terms of the sequence as coefficients:
   $ G(x) = a_0 + a_1 x + a_2 x^2 + ... + a_n x^n + ... = sum_(n=0)^(+ oo) a_n x^n $
   The series itself is called a *generating series*.
 ]
 
-#remark[
+#remark-block[
   We used the term _formal_ because the series is only used as a representation of the sequence.
   $x$ shouldn't be seen as an actual variable taking real values, we only use $x^n$ as a symbol that marks, or corresponds to "where" the $n^"th"$ term of the sequence is in the series.
   It is only when we state the equality of a generating series with a function that the associated "real" series should be well-defined, that is, it should converge for at least some values of $x$.
 ]
 
 Because we have this abstraction of a formal power series, we can redefine how to add or multiply them together.
+
+---
 
 #definition[
   Let $f(x) = sum_(n=0)^(+ oo) a_n x^n$ and $g(x) = sum_(n=0)^(+ oo) b_n x^n$. Then
@@ -332,7 +351,7 @@ Because we have this abstraction of a formal power series, we can redefine how t
   $
 ]
 
-#remark[
+#remark-block[
   This actually matches the algebra of actual power series, simply because we defined it so it matches, since we want to eventually interpret the series as a closed-form function.
 ]
 
@@ -406,13 +425,13 @@ So for instance, the series $(1 + 2 x + 3 x^2)$ can encode the fact that we have
 
 #slidebreak()
 
-#remark[
+#remark-block[
   In generating functions representing combinatorial problems, you can think of additions as logical "or", and products as logical "and".
 ]
 
 #slidebreak()
 
-#remark[
+#remark-block[
   Here, we barely scratched the surface of how generating functions can be used for counting problems.
   They can go as far as #link("https://www.youtube.com/watch?v=bOXCLR3Wric")[pairing together with complex number analysis to solve some hard counting problems.]
 ]

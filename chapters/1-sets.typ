@@ -1,5 +1,4 @@
 #import "../assets/theory_template.typ": *
-#show: theory
 
 
 = Set theory
@@ -8,11 +7,14 @@
 
 #slidebreak()
 
+// TODO: start with: ever heard of a set? what is it for you? examples?
+// TOOD: highlight curve is a set, like start with unit line
+
 == Sets
 
 === Definitions
 
-#definition(title: [Set and elements], slide-break: false)[
+#definition(title: [Set and elements])[
   A set is a collection of objects which are called elements of the set.
   A set is fully determined by _which_ elements compose it.
 ] <def-set>
@@ -59,11 +61,12 @@ You may also combine the predicate and transformation methods, but it's very rar
 
 #slidebreak()
 
-#remark[
+#remark-block[
   Note that there is often more than one way to define the same set.
   However, there is often a better choice, at least in terms of clarity.
 ]
 
+---
 
 #example[
   For instance, how would you write $S_3$ above using a predicate on the set of natural numbers?
@@ -100,9 +103,13 @@ You may also combine the predicate and transformation methods, but it's very rar
 This definition of sets equality actually also indirectly defines what a set is.
 
 
+---
+
 #definition(title: [Empty set $emptyset$])[
   The *empty set* $emptyset$ is the set with no elements: $emptyset = {}$.
 ]
+
+---
 
 #definition(title: [Universal set $U$])[
   The *universal set* $U$ is the set containing all objects under consideration.
@@ -119,6 +126,8 @@ $
 Most of the time, and in the following of this course, $x in U$ can be omitted for convenience, though.
 
 
+---
+
 #definition(title: [Set finiteness and cardinality])[
   If there are exactly $n in NN$ distinct elements in a set $S$, we say that $S$ is a *finite set*, and that $|S| = n$ is the *cardinality* of $S$.
 ]
@@ -126,7 +135,7 @@ Most of the time, and in the following of this course, $x in U$ can be omitted f
 
 === Examples: some already-known sets
 
-#definition(title: [Natural numbers], slide-break: false)[
+#definition(title: [Natural numbers])[
   The set of natural numbers $NN$ is defined by the following conditions:
   1. $0 in NN$.
   2. If $n in NN$, then the successor of $n$ (i.e., the number $n + 1$) belongs to $NN$.
@@ -134,7 +143,7 @@ Most of the time, and in the following of this course, $x in U$ can be omitted f
   4. Every non-empty subset of $NN$ has a minimum element. //(well-ordering property).
 ]
 
-#remark[
+#remark-block[
   - Some define the natural numbers starting from one, thus excluding zero.
     To avoid any ambiguity, one can respectively use the terms "non-negative" or "positive" integers to distinguish between the definition of natural numbers including or excluding zero.
     Here, we will denote the set ${n in NN | n != 0}$ as $NN^*$.
@@ -147,7 +156,7 @@ Most of the time, and in the following of this course, $x in U$ can be omitted f
 
 === Subsets
 
-#definition(title: [Subset], slide-break: false)[
+#definition(title: [Subset])[
   The set $B$ is a *subset* of the set $A$ ($B subset.eq A$) if and only if every element of $B$ is also an element of $A$:
   $
     B subset.eq A <=> (b in B => b in A).
@@ -166,6 +175,8 @@ We can represent $B subset.eq A$, with a *Venn diagram*:
   image("../assets/A_sub_B.svg", height: 6em),
 )
 
+---
+
 #property[
   - The empty set $emptyset$ is a subset of every set $A$: $emptyset subset.eq A$.
   - Every set $A$ satisfies $A subset.eq A subset.eq U$.
@@ -178,6 +189,8 @@ We can represent $B subset.eq A$, with a *Venn diagram*:
   + Consider $x in B$, prove it is also in $A$.
 ]
 
+---
+
 #definition(title: [Power set])[
   The *power set* of the set $A$, denoted as $cal(P)(A)$, is the set of all subsets of $A$:
   $ cal(P)(A) = {B | B subset.eq A} $
@@ -188,14 +201,14 @@ We can represent $B subset.eq A$, with a *Venn diagram*:
 
 Given two sets $A$ and $B$ we can define a number of operations.
 
-#definition(title: [Sets union], slide-break: false)[
+#definition(title: [Sets union])[
   The union of two sets $A$ and $B$ is the set of all elements that are in $A$, in $B$, or in both:
   $
     A union B = {x | (x in A) or (x in B)}
   $
 ]
 
-#definition(title: [Sets intersection], slide-break: false)[
+#definition(title: [Sets intersection])[
   The intersection of two sets $A$ and $B$ is the set of all elements that are in both $A$ and $B$:
   $
     A inter B = {x | (x in A) and (x in B)}
@@ -217,6 +230,8 @@ Given two sets $A$ and $B$ we can define a number of operations.
   These two notations are the respective equivalents of the sum $sum$ and product $product$ notations that you already knew.
 ]
 
+---
+
 #definition(title: [Sets difference])[
   The difference of two sets $A$ and $B$ is the set of all elements that are in $A$ but not in $B$:
   $
@@ -224,12 +239,16 @@ Given two sets $A$ and $B$ we can define a number of operations.
   $
 ]
 
+---
+
 #definition(title: [Set complement])[
   The complement of a set $A$ is the set of all elements that are not in $A$:
   $
     overline(A) = {x | x in.not A} = U without A
   $
 ]
+
+---
 
 #definition(title: [Sets symmetric difference])[
   The symmetric difference of two sets $A$ and $B$ is the set of all elements that are in $A$ or in $B$ but not in both:
@@ -284,6 +303,8 @@ You can represent these operations with a Venn diagram too. For instance:
 
 You can check these laws hold with Venn diagrams too.
 
+
+---
 
 #definition(title: [Disjoint sets])[
   Two sets $A$ and $B$ are *disjoint* if $A inter B = emptyset$.
@@ -381,6 +402,8 @@ S = {'a', 1, {'b'}}
 == Relations
 <sec-rels-sets>
 
+---
+
 #definition(title: [Tuple])[
   An $n$-tuple is an ordered collection of $n$ objects, of the form $(a_1, a_2, dots, a_n)$.
   A 2-tuple is often called an ordered pair.
@@ -388,6 +411,8 @@ S = {'a', 1, {'b'}}
 
 This means that, contrary to sets, for tuples the ordering of elements matters.
 Thus, while ${a_1, a_2} = {a_2, a_1}$, for tuples $(a_1, a_2) != (a_2, a_1)$ if $a_1 != a_2$.
+
+---
 
 #definition(title: [Cartesian product])[
   Given two sets $A$ and $B$, the *Cartesian product* $A times B$ is the set of all ordered pairs $(a, b)$ where $a in A$ and $b in B$.
@@ -397,7 +422,7 @@ Thus, while ${a_1, a_2} = {a_2, a_1}$, for tuples $(a_1, a_2) != (a_2, a_1)$ if 
 
 #slidebreak()
 
-#remark[
+#remark-block[
   A Cartesian product gives you all the possible combinations involving one element from each set.
   If $A = B$, it gives all the possible combinations of two elements in this set.
 
@@ -406,6 +431,8 @@ Thus, while ${a_1, a_2} = {a_2, a_1}$, for tuples $(a_1, a_2) != (a_2, a_1)$ if 
 ]
 
 The Cartesian product allows us to introduce a fundamental concept of discrete mathematics: relations.
+
+---
 
 #definition(title: [Binary relations])[
   A *binary relation* $R$ from the set $A$ to the set $B$ is a set of ordered pairs from the two sets. Said differently, $R$ is a subset of $A times B$, so:
@@ -480,7 +507,7 @@ Here we'll see three options, which are the directed graph, Cartesian and adjace
 
 To be more formal:
 
-#definition(title: [Adjacency matrix], slide-break: false)[
+#definition(title: [Adjacency matrix])[
   Let's consider a relation $R$ from the set $A$ to the set $B$, and the orderings $a_1, a_2, ..., a_(|A|)$ and $b_1, b_2, ..., b_(|B|)$ of these two sets.
   The *adjacency matrix* of $R$ associated to these orderings is the $|A| times |B|$ matrix $M$ whose entries satisfy
   $
@@ -495,7 +522,7 @@ To be more formal:
 
 We clearly saw graphically that relations have a direction, that one can naturally reverse.
 
-#definition(title: [Inverse relations], slide-break: false)[
+#definition(title: [Inverse relations])[
   Let $R$ be a relation from the set $A$ to the set $B$.
   The inverse relation of $R$ is the relation that assigns to each element $b in B$ an element $a in A$.
   We denote the inverse by $R^(-1)$, so that
@@ -504,9 +531,11 @@ We clearly saw graphically that relations have a direction, that one can natural
   $
 ]
 
-#remark[
+#remark-block[
   All relations have an inverse.
 ]
+
+---
 
 #definition(title: [Composition of relations])[
   Let $R$ be a relation from the set $A$ to the set $B$, and let $S$ be a relation from the set $B$ to the set $C$.
@@ -528,6 +557,8 @@ We clearly saw graphically that relations have a direction, that one can natural
                      & = {(a,c) in A times C | a "is the grandchild of" c}.
   $
 ]
+
+---
 
 #proposition[
   Let $M_R$ be the adjacency matrix of the relation $R$ from the set $A$ to the set $B$, and let $M_S$ be the adjacency matrix of the relation $S$ from the set $B$ to the set $C$.
@@ -553,6 +584,8 @@ Using Boolean operations (instead of regular ones) guarantees that $M_(S circle.
   Also, we write $f(x) = y$ if $y$ is the unique element of $Y$ assigned by $f$ to the element $x$ of $X$.
 ]
 
+---
+
 #definition(title: [Function images and range])[
   Let's consider $f: X -> Y$ and $(x,y) in X times Y$ such that $f(x) = y$.
   We then say that $y$ is the *image* of $x$ by $f$, and that $x$ is the *preimage* of $y$ by $f$.
@@ -562,6 +595,8 @@ Using Boolean operations (instead of regular ones) guarantees that $M_(S circle.
 
 // TODO: question: is this a function? like with a circle.
 
+
+---
 
 #definition[
   Given a function $f : X -> Y$, we say that
@@ -581,6 +616,8 @@ Using Boolean operations (instead of regular ones) guarantees that $M_(S circle.
 
 // TODO (graphical) examples
 
+---
+
 #definition(title: "Inverse function")[
   If $f : X -> Y$ is bijective, we can define its *inverse function* $f^(-1) : Y -> X$ by the well-defined rule:
   $ f^(-1)(y) = x <==> y = f(x) $
@@ -592,6 +629,8 @@ Using Boolean operations (instead of regular ones) guarantees that $M_(S circle.
 ]
 
 // mention kinda like reversibility, like in directed graph, is invertible if can go and come back unambiguously
+
+---
 
 #definition(title: "Composition of functions")[
   Given two functions $f : X -> Y$, $g : Y -> Z$, we can define a new function $g compose f : X -> Z$ by the following rule:
