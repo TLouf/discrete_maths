@@ -289,6 +289,69 @@ You can check these laws hold with Venn diagrams too.
   Two sets $A$ and $B$ are *disjoint* if $A inter B = emptyset$.
 ]
 
+
+=== A bit of logic
+
+An element $e$ can either belong to a set $A$, or not.
+When you choose if $e in A$ or not, you make a *binary* decision, whose outcome can be represented by a $1$ ($e in A$), or a $0$ ($e in.not A$).
+
+Another kind of binary decision is whether a proposition is true ($1$) or false ($0$).
+And you can make the same kind of operations between propositions as between sets, because in the end all we did before was to define ways to combine binary decisions.
+
+#slidebreak()
+
+Formally, from two propositions we'll call $p$ and $q$, we can define the following operations, called connectives
+
+#figure(
+  table(
+    columns: 3,
+    row-gutter: .8em,
+    column-gutter: .8em,
+    align: left,
+    toprule(),
+    table.header([*Notation*], [*Name*], [*Reads*]),
+    midrule(), [$not p$], [negation],
+    [not $p$], [$p or q$], [disjunction],
+    [$p$ or $q$], [$p and q$], [conjunction],
+    [$p$ and $q$], [$p => q$], [implication],
+    [if $p$, then $q$], [$p <=> q$], [equivalence],
+    [$p$ if and only if $q$], bottomrule(),
+  )
+)
+
+#question-box[
+  Find the set theory equivalent of each of these operations.
+  // answer by saying: p is "e in A" and q is "e in B"
+]
+
+#slidebreak()
+
+Whenever you combine binary decisions, what you can do to understand the outcomes is to enumerate all possibilities.
+You can do so through a *truth table*, giving the possible "inputs" on the left of the vertical bar, and the resulting "outputs" on its right.
+
+#figure(
+  table(
+    columns: 7,
+    // row-gutter: .8em,
+    column-gutter: .8em,
+    align: center,
+    table.vline(x: 2),
+    toprule(),
+    table.header([$p$], [$q$], [$not p$], [$p or q$], [$p and q$], [$p => q$], [$p <=> q$]),
+    midrule(),
+    [0], [0], [1], [0], [0], [1], [1],
+    [0], [1], [1], [1], [0], [1], [0],
+    [1], [0], [0], [1], [0], [0], [0],
+    [1], [1], [0], [1], [1], [1], [1],
+     bottomrule(),
+  )
+)
+
+
+
+
+
+
 == Applications
 
 === Data types as sets
