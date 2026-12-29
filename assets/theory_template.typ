@@ -1,5 +1,5 @@
 #import "@preview/touying:0.8.1": *
-#import themes.simple: simple-theme, centered-slide
+#import themes.simple: centered-slide, simple-theme
 #import "base_template.typ": *
 #import "notes_template.typ": notes
 
@@ -13,6 +13,7 @@
   valid-values.at(value)
 }
 
+#let remark = remark-block
 #let example = touying-reduce.with(example-box.with(outlined: false))
 #let proof = touying-reduce.with(proof)
 #let (theorem-counter, theorem-box, theorem, show-theorem) = make-frame(
