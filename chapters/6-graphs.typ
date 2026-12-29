@@ -1521,6 +1521,7 @@ The reason it's called depth-first can be directly understood from this figure: 
 #remark-block[
   This algorithm is a very basic recursive algorithm, whose output (a growing tree), also turns out to be #link("https://recursion.vercel.app/")[the way you can visualise _any_ recursive algorithm].
   The reason is that every recursion depth level directly corresponds to a depth level of the rooted tree being grown.
+  // TODO: mention divide and conquer as tree?
 ]
 
 #slidebreak()
