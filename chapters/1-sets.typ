@@ -20,8 +20,8 @@
 ] <def-set>
 
 #notation[
-  - If $a$ is an element of the set $A$, we write $a in A$.
-  - If an object $a$ is not an element of the set $A$, we write $a in.not A$.
+  If $a$ is an element of the set $A$, we write $a in A$.
+  Else, we write $a in.not A$.
 ]
 
 #slidebreak()
