@@ -392,9 +392,9 @@ if g["solved"]:
         st.caption(
             "Each bin is an equivalence class: the set of all numbers related to any one of its members."
         )
-        with st.grid("auto", min_column_width=220, gap="small"):
+        with st.container(horizontal=True, gap="small"):
             for members in classes.values():
-                with st.container(border=True):
+                with st.container(border=True, width=220):
                     st.markdown(
                         f"**[{members[0]}]** = {{{', '.join(map(str, members))}}}"
                     )
@@ -416,9 +416,9 @@ with play_col:
     if not g["bins"]:
         st.caption("No bins yet: the first number always starts a new bin.")
     else:
-        with st.grid("auto", min_column_width=160, gap="small"):
+        with st.container(horizontal=True, gap="small"):
             for i, b in enumerate(g["bins"]):
-                with st.container(border=True):
+                with st.container(border=True, width=160):
                     st.markdown(f"**Bin {i + 1}**")
                     st.markdown(" ".join(f":blue-background[{x}]" for x in b))
 

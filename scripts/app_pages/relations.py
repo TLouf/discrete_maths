@@ -13,7 +13,6 @@ from itertools import product
 
 import pandas as pd
 import streamlit as st
-
 from common import (
     ACCENT_LIGHT,
     AMBER,
@@ -466,15 +465,33 @@ def cell_css(i: int, j: int, background: str, text: str) -> str:
     )
 
 
+# The matrix is built from rows of fixed-width elements rather than st.columns,
+# whose columns have a minimum width that makes 8 + 1 of them overflow.
+CELL_WIDTH = 34  # pixels
+MATRIX_CSS = """
+[class*="st-key-rel_cell_"] button {
+  padding: 0 !important; min-width: 0 !important; min-height: 2rem;
+}
+"""
+
+
+def matrix_row():
+    return st.container(
+        horizontal=True, gap="xxsmall", vertical_alignment="center", wrap=False
+    )
+
+
 def render_matrix(r: Rel, n: int, lab: list[str], hl: Highlight) -> None:
-    css: list[str] = []
-    head = st.columns(n + 1, gap="xsmall", vertical_alignment="center", wrap=False)
-    head[0].markdown(":gray[a \\\\ b]")
-    for j in range(n):
-        head[j + 1].markdown(f"**{lab[j]}**")
+    css: list[str] = [MATRIX_CSS]
+    # Labels as wide as the cells and centred, so that each one sits right above
+    # (or beside) its cells.
+    with matrix_row():
+        st.markdown(":gray[a \\\\ b]", width=CELL_WIDTH, text_alignment="center")
+        for j in range(n):
+            st.markdown(f"**{lab[j]}**", width=CELL_WIDTH, text_alignment="center")
     for i in range(n):
-        cols = st.columns(n + 1, gap="xsmall", vertical_alignment="center", wrap=False)
-        cols[0].markdown(f"**{lab[i]}**")
+        row = matrix_row()
+        row.markdown(f"**{lab[i]}**", width=CELL_WIDTH, text_alignment="center")
         for j in range(n):
             p = (i, j)
             styled = cell_style(p, hl)
@@ -483,17 +500,16 @@ def render_matrix(r: Rel, n: int, lab: list[str], hl: Highlight) -> None:
             else:
                 label, background, text = styled
                 css.append(cell_css(i, j, background, text))
-            cols[j + 1].button(
+            row.button(
                 label,
                 key=f"rel_cell_{i}_{j}",
                 type="primary" if p in r else "secondary",
                 on_click=toggle_cell,
                 args=(i, j),
-                width="stretch",
+                width=CELL_WIDTH,
                 help=f"{lab[i]} R {lab[j]}",
             )
-    if css:
-        st.html("<style>\n" + "".join(css) + "</style>")
+    st.html("<style>\n" + "".join(css) + "</style>")
 
 
 def to_dot(r: Rel, n: int, lab: list[str], hl: Highlight, fill: dict[int, str]) -> str:
@@ -636,7 +652,7 @@ header(
 )
 note(ss.rel_preset_note)
 
-matrix_col, graph_col = st.columns(2, gap="large")
+matrix_col, graph_col = st.columns([3, 2], gap="medium")  # the matrix needs the room
 with matrix_col:
     st.subheader("Adjacency matrix")
     render_matrix(R, n, lab, hl)
@@ -705,10 +721,10 @@ with tab_props:
                     title=f"{len(PROPS) - len(wrong)}/{len(PROPS)} correct",
                 )
 
-        with st.grid("auto", min_column_width=230, gap="small"):
+        with st.container(horizontal=True, gap="small"):
             for prop in PROPS:
                 ws = props[prop]
-                with st.container(border=True, height="stretch"):
+                with st.container(border=True, width=230, height="stretch"):
                     if not ws:
                         st.markdown(f":green[:material/check_circle:] **{prop}**")
                         st.caption(reason(prop, R))

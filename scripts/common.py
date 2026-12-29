@@ -8,10 +8,17 @@
 
 from __future__ import annotations
 
+import hashlib
+import html
+import json
 import subprocess
+import sys
 from collections.abc import Callable, Iterable
 
 import streamlit as st
+
+# True in the static version of the app, where Python runs in the browser (stlite/Pyodide).
+IN_BROWSER = sys.platform == "emscripten"
 
 # --------------------------------------------------------------------------- #
 # Colours                                                                     #
@@ -98,6 +105,8 @@ def render_svg(dot: str, engine: str = "dot") -> str | None:
 
     Returns None if Graphviz isn't installed or fails.
     """
+    if IN_BROWSER:  # no external programs in the browser
+        return None
     try:
         result = subprocess.run(
             [engine, "-Tsvg"], input=dot, capture_output=True, text=True, timeout=10, check=True
@@ -107,12 +116,53 @@ def render_svg(dot: str, engine: str = "dot") -> str | None:
     return result.stdout
 
 
+# Graphviz compiled to WebAssembly, for the static (stlite) version of the app.
+VIZ_JS = "https://cdn.jsdelivr.net/npm/@viz-js/viz@3/lib/viz-standalone.js"
+
+
+def show_graph_in_browser(dot: str, *, alt: str, engine: str) -> None:
+    """Lay out and draw a DOT source in the browser, with Viz.js.
+
+    Each new DOT source gets a new element, so the drawing always follows changes.
+    """
+    uid = "graph-" + hashlib.sha1(f"{engine}\n{dot}".encode()).hexdigest()[:12]
+    dot_js = json.dumps(dot).replace("</", "<\\/")  # safe inside <script>
+    st.html(
+        f"""
+<div id="{uid}" role="img" aria-label="{html.escape(alt)}"></div>
+<script>
+(() => {{
+  window.vizReady ??= new Promise((resolve, reject) => {{
+    const s = document.createElement("script");
+    s.src = "{VIZ_JS}";
+    s.onload = () => Viz.instance().then(resolve, reject);
+    s.onerror = reject;
+    document.head.appendChild(s);
+  }});
+  window.vizReady.then((viz) => {{
+    const el = document.getElementById("{uid}");
+    if (!el) return;
+    const svg = viz.renderSVGElement({dot_js}, {{ engine: "{engine}" }});
+    svg.style.maxWidth = "100%";
+    svg.style.height = "auto";
+    el.replaceChildren(svg);
+  }});
+}})();
+</script>
+""",
+        unsafe_allow_javascript=True,
+    )
+
+
 def show_graph(dot: str, *, alt: str, engine: str = "dot") -> None:
     """Display a DOT source, rendered locally if possible.
 
     Streamlit's own st.graphviz_chart doesn't always redraw when its source
     changes, so it's only used as a fallback when Graphviz isn't installed.
     """
+    if IN_BROWSER:
+        show_graph_in_browser(dot, alt=alt, engine=engine)
+        return
     svg = render_svg(dot, engine)
     if svg is not None:
         st.image(svg, alt=alt)
