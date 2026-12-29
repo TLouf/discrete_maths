@@ -7,4 +7,4 @@
 #include "chapters/3-ints.typ"
 #include "chapters/4-counting.typ"
 #include "chapters/5-seqs.typ"
-#include "chapters/6-graphs.typ"
+#include "chapters/7-graphs.typ"
