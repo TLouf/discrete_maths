@@ -21,7 +21,7 @@ import streamlit as st
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))  # so that the pages find common.py, wherever this runs
 
-from animations import Animation, find_rendered, from_manifest, site_base  # noqa: E402
+from animations import Animation, find_rendered, from_manifest  # noqa: E402
 from common import IN_BROWSER  # noqa: E402
 
 st.set_page_config(
