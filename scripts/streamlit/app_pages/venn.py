@@ -6,7 +6,6 @@ from itertools import product
 
 import pandas as pd
 import streamlit as st
-
 from common import ACCENT, GREEN, GREY, ORANGE, TEXT, VIOLET, header
 
 ss = st.session_state
@@ -16,22 +15,25 @@ U = list(range(8))  # 8 elements: a bit vector is one byte
 # Operations on sets a, b, c of the universe u, with their bitwise equivalent.
 OPERATIONS = {
     2: {
-        "Union (A ∪ B)": ("A | B", lambda a, b, c, u: a | b),
-        "Intersection (A ∩ B)": ("A & B", lambda a, b, c, u: a & b),
-        "Difference (A ∖ B)": ("A & ~B", lambda a, b, c, u: a - b),
-        "Symmetric difference (A ⊕ B)": ("A ^ B", lambda a, b, c, u: a ^ b),
-        "Complement of A (Aᶜ)": ("~A", lambda a, b, c, u: u - a),
-        "De Morgan: (A ∪ B)ᶜ": ("~(A | B)", lambda a, b, c, u: u - (a | b)),
+        "Union (A ∪ B)": ("A ∪ B", lambda a, b, c, u: a | b),
+        "Intersection (A ∩ B)": ("A ∩ B", lambda a, b, c, u: a & b),
+        "Difference (A ∖ B)": ("A ∖ B", lambda a, b, c, u: a - b),
+        "Symmetric difference (A ⊕ B)": ("A ⊕ B", lambda a, b, c, u: a ^ b),
+        "Complement of A (Aᶜ)": ("Aᶜ", lambda a, b, c, u: u - a),
+        "De Morgan: (A ∪ B)ᶜ": ("(A ∪ B)ᶜ", lambda a, b, c, u: u - (a | b)),
     },
     3: {
-        "Union (A ∪ B ∪ C)": ("A | B | C", lambda a, b, c, u: a | b | c),
-        "Intersection (A ∩ B ∩ C)": ("A & B & C", lambda a, b, c, u: a & b & c),
-        "(A ∪ B) ∩ C": ("(A | B) & C", lambda a, b, c, u: (a | b) & c),
-        "(A ∩ B) ∪ C": ("(A & B) | C", lambda a, b, c, u: (a & b) | c),
-        "A ∖ (B ∪ C)": ("A & ~(B | C)", lambda a, b, c, u: a - (b | c)),
-        "Symmetric difference (A ⊕ B ⊕ C)": ("A ^ B ^ C", lambda a, b, c, u: a ^ b ^ c),
+        "Union (A ∪ B ∪ C)": ("A ∪ B ∪ C", lambda a, b, c, u: a | b | c),
+        "Intersection (A ∩ B ∩ C)": ("A ∩ B ∩ C", lambda a, b, c, u: a & b & c),
+        "(A ∪ B) ∩ C": ("(A ∪ B) ∩ C", lambda a, b, c, u: (a | b) & c),
+        "(A ∩ B) ∪ C": ("(A ∩ B) ∪ C", lambda a, b, c, u: (a & b) | c),
+        "A ∖ (B ∪ C)": ("A ∖ (B ∪ C)", lambda a, b, c, u: a - (b | c)),
+        "Symmetric difference (A ⊕ B ⊕ C)": (
+            "A ⊕ B ⊕ C",
+            lambda a, b, c, u: a ^ b ^ c,
+        ),
         "Complement: (A ∪ B ∪ C)ᶜ": (
-            "~(A | B | C)",
+            "(A ∪ B ∪ C)ᶜ",
             lambda a, b, c, u: u - (a | b | c),
         ),
     },
@@ -190,22 +192,22 @@ def show_venn(n: int, sets: list[set], op_name: str) -> None:
 
 
 def bit_table(n: int, sets: list[set], op_name: str | None = None) -> None:
-    """The bit vectors of the sets, and of the result of the operation if given."""
+    """Truth table of membership in the sets, and in the result of the operation if given."""
 
-    def row(s: set, result: bool = False) -> list[str]:
+    def col(s: set, result: bool = False) -> list[str]:
         one = ":primary-background[**1**]" if result else "**1**"
         return [one if x in s else ":gray[0]" for x in U]
 
-    rows = {
-        f':color[**{name}**]{{foreground="{SET_COLOURS[name]}"}}': row(s)
+    cols = {
+        f':color[**{name}**]{{foreground="{SET_COLOURS[name]}"}}': col(s)
         for name, s in zip("ABC"[:n], sets)
     }
     if op_name is not None:
-        rows[f"Result: `{OPERATIONS[n][op_name][0]}`"] = row(
+        cols[f"Result: `{OPERATIONS[n][op_name][0]}`"] = col(
             apply(op_name, n, sets), result=True
         )
-    table = pd.DataFrame.from_dict(rows, orient="index", columns=[str(x) for x in U])
-    st.table(table, alt="Bit vectors of the sets, one column per element of U")
+    table = pd.DataFrame(cols, index=pd.Index([str(x) for x in U], name="Element"))
+    st.table(table, alt="Expanded truth table of the sets, one row per element of U")
 
 
 def random_question(n: int) -> dict:
@@ -295,15 +297,15 @@ with tab_explore:
         st.subheader(f"Venn diagram: {op_name}", anchor=False)
         show_venn(n, sets, op_name)
     with right:
-        st.subheader("Bit vectors", anchor=False)
-        st.markdown(f"Bitwise expression: `{OPERATIONS[n][op_name][0]}`")
+        st.subheader("Expanded truth table", anchor=False)
+        st.markdown(f"Operation: `{OPERATIONS[n][op_name][0]}`")
         bit_table(n, sets, op_name)
         st.subheader("Result", anchor=False)
         with st.container(horizontal=True):
             st.metric("Cardinality |result|", len(result), border=True)
             st.metric("Decimal value (8 bits)", int(bits, 2), border=True)
         st.markdown(
-            f"Roster notation: `{format_roster(result)}`  \nBinary string: `0b{bits}`"
+            f"Roster notation: `{format_roster(result)}`  \nBinary string: `{bits}`"
         )
 
 with tab_quiz:
@@ -323,8 +325,8 @@ with tab_quiz:
     )
     st.info(q["op"], title="Find", icon=":material/help:")
 
-    with st.expander("Hint: the input bit vectors", icon=":material/lightbulb:"):
-        st.markdown(f"Bitwise equivalent: `{OPERATIONS[q['n']][q['op']][0]}`")
+    with st.expander("Hint: the input truth table", icon=":material/lightbulb:"):
+        st.markdown(f"Set expression: `{OPERATIONS[q['n']][q['op']][0]}`")
         bit_table(q["n"], q["sets"])
 
     with st.form("venn_quiz_form", border=False):
@@ -373,5 +375,5 @@ with tab_quiz:
         with left:
             show_venn(q["n"], q["sets"], q["op"])
         with right:
-            st.markdown("Solution bit vectors:")
+            st.markdown("Solution truth table:")
             bit_table(q["n"], q["sets"], q["op"])
