@@ -55,6 +55,28 @@ def animation_pages() -> dict[str, list]:
     return sections
 
 
+def graph_page(filename: str):
+    def page() -> None:
+        graph_dir = HERE / "graph"
+        css = (graph_dir / "graph_core.css").read_text(encoding="utf-8")
+        js = (graph_dir / "graph_core.js").read_text(encoding="utf-8")
+        html = (
+            (graph_dir / filename)
+            .read_text(encoding="utf-8")
+            .replace(
+                '<link rel="stylesheet" href="graph_core.css">',
+                f"<style>{css}</style>",
+            )
+            .replace(
+                '<script src="graph_core.js"></script>',
+                f"<script>{js}</script>",
+            )
+        )
+        st.iframe(html, height=1500)
+
+    return page
+
+
 # --------------------------------------------------------------------------- #
 # Interactive pages                                                           #
 # --------------------------------------------------------------------------- #
@@ -105,6 +127,26 @@ pages = {
             icon=":material/stacks:",
         ),
     ],
+    "7 · Graph theory": [
+        st.Page(
+            graph_page("graph_editor.html"),
+            title="Graph editor",
+            icon=":material/polyline:",
+            url_path="graph_editor",
+        ),
+        st.Page(
+            graph_page("centrality.html"),
+            title="Centralities",
+            icon=":material/hub:",
+            url_path="centrality",
+        ),
+        st.Page(
+            graph_page("fog_route.html"),
+            title="Shortest route in the fog",
+            icon=":material/route:",
+            url_path="fog_route",
+        ),
+    ],
 }
 
 # Animations go after the interactive pages of their section.
@@ -113,16 +155,4 @@ for section, videos in animation_pages().items():
     pages.setdefault(section, []).extend(videos)
 
 page = st.navigation(pages)
-if IN_BROWSER:
-    base = site_base(HERE)
-    st.sidebar.caption(
-        f"Graph theory: [graph editor]({base}graph/graph_editor.html) · "
-        f"[centralities]({base}graph/centrality.html) · "
-        f"[shortest route in the fog]({base}graph/fog_route.html)"
-    )
-else:
-    st.sidebar.caption(
-        "Graph theory: open `graph/graph_editor.html`, `graph/centrality.html` and "
-        "`graph/fog_route.html` in a web browser."
-    )
 page.run()

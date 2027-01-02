@@ -1,0 +1,320 @@
+<!doctype html>
+<!--
+  Graph editor with a live panel of graph invariants.
+
+  Open this file in any web browser: no installation, no internet connection needed.
+  Simple graphs only (no self-loops, no multiple edges), directed or undirected.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph editor</title>
+<link rel="stylesheet" href="graph_core.css">
+<style>
+  main { flex: 1; display: flex; min-height: 0; }
+  #canvas-wrap { flex: 3; position: relative; min-width: 0; }
+  #help {
+    position: absolute; left: 0.8rem; bottom: 0.6rem; font-size: 0.8rem; color: var(--muted);
+    background: rgba(255,255,255,0.9); padding: 0.4rem 0.6rem; border-radius: 6px; pointer-events: none;
+    line-height: 1.45;
+  }
+  #panel {
+    flex: 2; min-width: 320px; max-width: 520px; overflow-y: auto; border-left: 1px solid var(--border);
+    padding: 0.8rem 1rem 2rem; font-size: 0.92rem; background: #fcfcfd;
+  }
+  #panel h2 { font-size: 1rem; margin: 1.1rem 0 0.4rem; }
+  #panel h2:first-child { margin-top: 0.2rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Graph editor</h1>
+  <label><input type="checkbox" id="directed"> Directed</label>
+  <span class="sep"></span>
+  <span class="group">
+    <select id="preset" aria-label="Example graph">
+      <option value="complete">Complete graph Kₙ</option>
+      <option value="cycle">Cycle Cₙ</option>
+      <option value="path">Path with n vertices</option>
+      <option value="wheel">Wheel Wₙ</option>
+      <option value="star">Star with n vertices</option>
+      <option value="bipartite">Complete bipartite Kₘ,ₙ</option>
+      <option value="cube">Cube Q₃</option>
+      <option value="petersen">Petersen graph</option>
+      <option value="two">Two components</option>
+      <option value="kite">Krackhardt's kite</option>
+      <option value="bridge">Two groups and a broker (n per group)</option>
+      <option value="random">Random graph G(n, p)</option>
+    </select>
+    <label>n <input type="number" id="param-n" min="1" max="20" value="5"></label>
+    <label>m <input type="number" id="param-m" min="1" max="10" value="3"></label>
+    <label>p <input type="number" id="param-p" min="0" max="1" step="0.05" value="0.3"></label>
+    <button class="primary" id="load">Load</button>
+  </span>
+  <span class="sep"></span>
+  <button id="circle">Circle layout</button>
+  <button id="undo" title="Ctrl+Z">Undo</button>
+  <button id="clear">Clear</button>
+</header>
+
+<main>
+  <div id="canvas-wrap">
+    <svg id="svg" class="graph" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" aria-label="Graph drawing area"></svg>
+    <div id="help">
+      <b>Click</b> on empty space: add a vertex ·
+      <b>click</b> two vertices: add/remove the edge between them<br>
+      <b>Drag</b> a vertex to move it ·
+      <b>right-click</b> (or shift-click) a vertex or an edge to delete it ·
+      <b>Esc</b>: deselect · <b>Ctrl+Z</b>: undo
+    </div>
+  </div>
+  <aside id="panel"></aside>
+</main>
+
+<script src="graph_core.js"></script>
+<script>
+"use strict";
+// Page-specific part of the editor: invariants panel and colour modes.
+// Editing, drawing and algorithms live in graph_core.js.
+
+const PART_COLOURS = ["#9ec5fe", "#ffc078"];
+let mode = "none";     // what the vertex colours show
+const svg = $("svg");
+
+// ------------------------------------------------------------------------- //
+// Analysis                                                                  //
+// ------------------------------------------------------------------------- //
+
+function analyse() {
+  const g = adjacency();
+  const n = g.ids.length, m = state.edges.length;
+  const a = { g, n, m };
+  a.deg = new Map(g.ids.map((v) => [v, g.und.get(v).size]));
+  a.kin = new Map(g.ids.map((v) => [v, g.inn.get(v).size]));
+  a.kout = new Map(g.ids.map((v) => [v, g.out.get(v).size]));
+  a.density = n >= 2 ? (state.directed ? m / (n * (n - 1)) : (2 * m) / (n * (n - 1))) : null;
+  a.cc = components(g.ids, g.und);
+  if (state.directed) a.scc = strongComponents(g.ids, g.out);
+  a.bip = bipartition(g.ids, g.und);
+  a.diam = n ? diameter(g.ids, g.out) : null;
+  if (!state.directed) a.clust = clustering(g.ids, g.und);
+  return a;
+}
+
+// ------------------------------------------------------------------------- //
+// Highlights                                                                //
+// ------------------------------------------------------------------------- //
+
+/** Vertex fills and coloured edges for the current mode. */
+function highlights(a) {
+  const fill = new Map(), edges = new Map();  // edge key -> colour
+  if (mode === "components" || mode === "scc") {
+    const { comp } = mode === "scc" ? a.scc : a.cc;
+    for (const [v, c] of comp) fill.set(v, PALETTE[c % PALETTE.length]);
+  } else if (mode === "bipartite") {
+    if (a.bip.ok) {
+      for (const [v, c] of a.bip.colour) fill.set(v, PART_COLOURS[c]);
+    } else {
+      a.bip.cycle.forEach((v) => fill.set(v, "#f8b4b0"));
+      // The odd cycle lives in the underlying undirected graph.
+      const keys = [];
+      const cyc = a.bip.cycle;
+      for (let i = 0; i < cyc.length; i++) keys.push([cyc[i], cyc[(i + 1) % cyc.length]]);
+      for (const [u, v] of keys) {
+        edges.set(edgeKey(u, v), BAD);
+        if (state.directed) edges.set(edgeKey(v, u), BAD);
+      }
+    }
+  } else if (mode === "diameter" && a.diam) {
+    a.diam.path.forEach((v) => fill.set(v, "#ffd8a8"));
+    for (const k of pathEdges(a.diam.path)) edges.set(k, PATH);
+  }
+  if (selected !== null && mode === "none") {
+    for (const w of a.g.und.get(selected)) fill.set(w, "#fff0b3");
+  }
+  return { fill, edges };
+}
+
+// ------------------------------------------------------------------------- //
+// Panel                                                                     //
+// ------------------------------------------------------------------------- //
+
+const fmt = (x, d = 3) => Number.isInteger(x) ? String(x) : x.toFixed(d).replace(/0+$/, "").replace(/\.$/, "");
+const tick = (ok) => ok ? '<span class="ok">✔</span>' : '<span class="bad">✘</span>';
+const set = (xs) => `{${xs.join(", ")}}`;
+
+function card(title, status, body) {
+  return `<div class="card"><div class="title"><span>${title}</span><span>${status}</span></div>`
+       + `<div class="body">${body}</div></div>`;
+}
+
+function renderPanel(a) {
+  const { g, n, m } = a;
+  const dir = state.directed;
+  let h = "";
+
+  h += `<div class="stats">
+    <div class="stat"><div class="label">Vertices |V|</div><div class="value">${n}</div></div>
+    <div class="stat"><div class="label">Edges |E|</div><div class="value">${m}</div></div>
+    <div class="stat"><div class="label">Density ρ</div><div class="value">${a.density === null ? "–" : fmt(a.density, 2)}</div></div>
+  </div>`;
+
+  if (!n) {
+    h += `<p class="muted">Click on the drawing area to add vertices, or load an example.</p>`;
+    $("panel").innerHTML = h;
+    return;
+  }
+
+  // Colour modes
+  const modes = [["none", "No colours"], ["components", dir ? "Weak components" : "Components"]];
+  if (dir) modes.push(["scc", "Strong components"]);
+  modes.push(["bipartite", a.bip.ok ? "Bipartition" : "Odd cycle"], ["diameter", "Diameter path"]);
+  h += `<div class="muted">Colour the drawing by:</div><div class="modes">`
+     + modes.map(([k, label]) => `<button data-mode="${k}" class="${mode === k ? "active" : ""}">${label}</button>`).join("")
+     + `</div>`;
+
+  // Selected vertex
+  if (selected !== null) {
+    const nb = [...g.und.get(selected)].sort((x, y) => x - y);
+    let body;
+    if (dir) {
+      const pin = [...g.inn.get(selected)].sort((x, y) => x - y), pout = [...g.out.get(selected)].sort((x, y) => x - y);
+      body = `<span class="math">𝒩<sup>(in)</sup>(${selected}) = ${set(pin)}</span>, so <span class="math">k<sup>(in)</sup>(${selected}) = ${pin.length}</span><br>`
+           + `<span class="math">𝒩<sup>(out)</sup>(${selected}) = ${set(pout)}</span>, so <span class="math">k<sup>(out)</sup>(${selected}) = ${pout.length}</span>`;
+    } else {
+      const c = a.clust.local.get(selected);
+      body = `<span class="math">𝒩(${selected}) = ${set(nb)}</span>, so <span class="math">k(${selected}) = ${nb.length}</span><br>`
+           + (c.pairs
+               ? `Local clustering <span class="math">C<sub>${selected}</sub> = ${c.links} / ${c.pairs} = ${fmt(c.value)}</span>`
+                 + ` <span class="muted">(closed triads / triads around ${selected})</span>`
+               : `<span class="muted">Local clustering undefined: degree below 2.</span>`);
+    }
+    h += card(`Vertex ${selected}`, "", body);
+  }
+
+  // Degrees and handshaking
+  h += `<h2>Degrees</h2>`;
+  if (dir) {
+    const sin = g.ids.map((v) => a.kin.get(v)), sout = g.ids.map((v) => a.kout.get(v));
+    const ok = sin.reduce((x, y) => x + y, 0) === m && sout.reduce((x, y) => x + y, 0) === m;
+    h += card("Degree sums", tick(ok),
+      `<span class="math">Σ k<sup>(in)</sup> = ${sin.join(" + ")} = ${m}</span><br>`
+      + `<span class="math">Σ k<sup>(out)</sup> = ${sout.join(" + ")} = ${m}</span><br>`
+      + `<span class="muted">Both sums equal |E| = ${m}: every arc has one tail and one head.</span>`);
+  } else {
+    const degs = g.ids.map((v) => a.deg.get(v));
+    const total = degs.reduce((x, y) => x + y, 0);
+    const seq = [...degs].sort((x, y) => y - x);
+    const odd = g.ids.filter((v) => a.deg.get(v) % 2);
+    const regular = new Set(degs).size === 1;
+    h += card("Degree sequence", regular ? `<span class="ok">${degs[0]}-regular</span>` : "",
+      `<span class="math">(${seq.join(", ")})</span> <span class="muted">(non-increasing order)</span>`);
+    h += card("Handshaking theorem", tick(total === 2 * m),
+      `<span class="math">Σ k(v) = ${degs.join(" + ")} = ${total} = 2 × ${m} = 2|E|</span><br>`
+      + `${odd.length} vertex${odd.length === 1 ? "" : "es"} of odd degree`
+      + (odd.length ? ` <span class="math">${set(odd)}</span>` : "")
+      + ` <span class="muted">(always an even number)</span>`);
+  }
+
+  // Structure
+  h += `<h2>Structure</h2>`;
+  const maxE = dir ? n * (n - 1) : (n * (n - 1)) / 2;
+  h += card("Density", a.density === null ? "" : fmt(a.density),
+    a.density === null
+      ? `<span class="muted">Undefined with fewer than 2 vertices.</span>`
+      : (dir
+          ? `<span class="math">ρ = |E| / (|V|(|V|−1)) = ${m} / (${n}×${n - 1}) = ${fmt(a.density)}</span>`
+          : `<span class="math">ρ = 2|E| / (|V|(|V|−1)) = ${2 * m} / (${n}×${n - 1}) = ${fmt(a.density)}</span>`)
+        + `<br><span class="muted">${m} of the ${maxE} possible edges are present`
+        + `${m === maxE ? ": the graph is complete" : ""}.</span>`);
+
+  const listComps = (comps, withSwatch) => comps.map((c, i) =>
+    (withSwatch ? `<span class="swatch" style="background:${PALETTE[i % PALETTE.length]}"></span> ` : "")
+    + `<span class="math">${set(c)}</span>`).join("<br>");
+  if (dir) {
+    const weak = a.cc.comps, strong = a.scc.comps;
+    h += card("Weakly connected?", tick(weak.length === 1),
+      `${weak.length} weakly connected component${weak.length === 1 ? "" : "s"} <span class="muted">(ignoring directions)</span>:<br>`
+      + listComps(weak, mode === "components"));
+    h += card("Strongly connected?", tick(strong.length === 1),
+      `${strong.length} strongly connected component${strong.length === 1 ? "" : "s"} <span class="muted">(each vertex reaches every other one of its component)</span>:<br>`
+      + listComps(strong, mode === "scc"));
+  } else {
+    const cs = a.cc.comps;
+    h += card("Connected?", tick(cs.length === 1),
+      `${cs.length} connected component${cs.length === 1 ? "" : "s"}:<br>` + listComps(cs, mode === "components"));
+  }
+
+  if (a.bip.ok) {
+    const parts = [0, 1].map((c) => g.ids.filter((v) => a.bip.colour.get(v) === c));
+    h += card("Bipartite?", tick(true),
+      `<span class="swatch" style="background:${PART_COLOURS[0]}"></span> <span class="math">V₁ = ${set(parts[0])}</span><br>`
+      + `<span class="swatch" style="background:${PART_COLOURS[1]}"></span> <span class="math">V₂ = ${set(parts[1])}</span><br>`
+      + `<span class="muted">Every edge joins V₁ and V₂${dir ? " (directions ignored)" : ""}.</span>`);
+  } else {
+    const c = a.bip.cycle;
+    h += card("Bipartite?", tick(false),
+      `Odd cycle of length ${c.length}: <span class="math">${[...c, c[0]].join(" – ")}</span><br>`
+      + `<span class="muted">A graph with a cycle of odd length can't be bipartite: its vertices would have to alternate between V₁ and V₂${dir ? " (directions ignored)" : ""}.</span>`);
+  }
+
+  if (a.diam) {
+    h += card("Diameter", String(a.diam.length),
+      `Longest shortest path: <span class="math">${a.diam.path.join(dir ? " → " : " – ")}</span>`);
+  } else {
+    h += card("Diameter", "∞",
+      `<span class="muted">${dir ? "Not strongly connected" : "Not connected"}: some vertices can't reach others.</span>`);
+  }
+
+  if (!dir && a.clust.global !== null) {
+    h += card("Global clustering", fmt(a.clust.global),
+      `<span class="math">C = (closed triads) / (triads) = ${a.clust.closed} / ${a.clust.triads}</span>`
+      + `<br><span class="muted">Select a vertex to see its local clustering.</span>`);
+  }
+
+  // Adjacency matrix
+  h += `<h2>Adjacency matrix</h2>`;
+  h += `<div class="muted">Click a cell to add or remove ${dir ? "the arc (row, column)" : "an edge"}.`
+     + `${dir ? "" : " The matrix of an undirected graph is symmetric."}</div>`;
+  h += `<table class="adj"><tr><th></th>${g.ids.map((v) => `<th class="${v === selected ? "sel" : ""}">${v}</th>`).join("")}</tr>`;
+  for (const u of g.ids) {
+    h += `<tr><th class="${u === selected ? "sel" : ""}">${u}</th>`;
+    for (const v of g.ids) {
+      const on = g.out.get(u).has(v);
+      const cls = [u === v ? "diag" : "", on ? "on" : "", (u === selected || v === selected) ? "sel" : ""].join(" ");
+      h += `<td class="${cls}" data-u="${u}" data-v="${v}">${on ? 1 : 0}</td>`;
+    }
+    h += `</tr>`;
+  }
+  h += `</table>`;
+
+  $("panel").innerHTML = h;
+}
+
+function render() {
+  if (mode === "scc" && !state.directed) mode = "components";
+  const a = analyse();
+  drawGraph(svg, highlights(a));
+  renderPanel(a);
+}
+
+$("panel").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-mode]");
+  if (b) { mode = b.dataset.mode; update(); return; }
+  const cell = e.target.closest("td[data-u]");
+  if (cell && !cell.classList.contains("diag")) toggleEdge(Number(cell.dataset.u), Number(cell.dataset.v));
+});
+
+setRenderer(render);
+attachEditor(svg);
+bindToolbar();
+
+// Start with a small example.
+$("preset").value = "cycle";
+$("param-n").value = 5;
+loadPreset();
+undoStack.length = 0;
+</script>
+</body>
+</html>

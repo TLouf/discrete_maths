@@ -1,0 +1,448 @@
+<!doctype html>
+<!--
+  Shortest route in the fog: a game to play before Dijkstra's algorithm.
+
+  You start at S and look for the shortest route to T, but you only see the roads
+  leaving the places you have explored. When you claim to know the shortest route,
+  the game tells you whether it is, and whether you could be sure of it, then
+  replays Dijkstra's algorithm on the same map.
+
+  Open this file in any web browser. It needs graph_core.js and graph_core.css,
+  in the same folder. A map can be shared with its address, e.g. fog_route.html#medium-12.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortest route in the fog</title>
+<link rel="stylesheet" href="graph_core.css">
+<style>
+  main { flex: 1; display: flex; min-height: 0; }
+  #canvas-wrap { flex: 3; position: relative; min-width: 0; background: #f4f5f7; }
+  #panel {
+    flex: 2; min-width: 320px; max-width: 520px; overflow-y: auto; border-left: 1px solid var(--border);
+    padding: 0.8rem 1rem 2rem; font-size: 0.92rem; background: #fcfcfd; line-height: 1.5;
+  }
+  #panel h2 { font-size: 1rem; margin: 1rem 0 0.4rem; }
+  #panel h2:first-child { margin-top: 0.2rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0.5rem 0; }
+  .big { font-size: 1rem; padding: 0.45rem 0.9rem; }
+  .legend span { margin-right: 0.8rem; white-space: nowrap; }
+  table.steps { border-collapse: collapse; font-size: 0.85rem; margin-top: 0.4rem; background: white; }
+  table.steps th, table.steps td { border: 1px solid var(--border); padding: 0.15rem 0.5rem; text-align: center; }
+  table.steps th { background: #f3f4f6; }
+  table.steps td.done { background: #dbe8fd; }
+  table.steps td.changed { background: #fff3cd; font-weight: 700; }
+  .tabs button.active { background: var(--accent); color: white; border-color: var(--accent); }
+  .vertex { cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Shortest route in the fog</h1>
+  <label>Map size
+    <select id="size">
+      <option value="small">Small (9 places)</option>
+      <option value="medium" selected>Medium (16 places)</option>
+      <option value="large">Large (25 places)</option>
+    </select>
+  </label>
+  <label>Map number <input type="number" id="seed" min="1" max="9999" value="1"></label>
+  <button class="primary" id="load-map">Load map</button>
+  <button id="random-map">Random map</button>
+  <span class="sep"></span>
+  <button id="restart">Start again</button>
+</header>
+
+<main>
+  <div id="canvas-wrap">
+    <svg id="svg" class="graph" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet"
+         aria-label="Map of the places and roads discovered so far"></svg>
+  </div>
+  <aside id="panel"></aside>
+</main>
+
+<script src="graph_core.js"></script>
+<script>
+"use strict";
+
+const SIZES = { small: [3, 3], medium: [4, 4], large: [5, 5] };  // grid of places
+const START = "#188038", GOAL = "#d93025", EXPLORED = "#9ec5fe", SEEN = "#ffffff", WARN = "#f9ab00";
+
+let map = null;          // { V, E, weight, s, t, adj, best }
+let explored = [];       // places explored by the player, in order
+let showDistances = false;
+let result = null;       // set once the player claims a route
+let view = "you";        // "you" or "dijkstra"
+let step = 0;            // step of the Dijkstra replay
+let dij = null;          // Dijkstra's run on the full map
+
+const svg = $("svg");
+
+// ------------------------------------------------------------------------- //
+// Maps                                                                      //
+// ------------------------------------------------------------------------- //
+
+/** Small seeded pseudorandom generator, so that a map number always gives the same map. */
+function mulberry32(a) {
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const ukey = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);  // same as edgeKey for undirected graphs
+
+function makeMap(size, seed) {
+  const rand = mulberry32(seed * 7919 + Object.keys(SIZES).indexOf(size) * 104729);
+  const [cols, rows] = SIZES[size];
+  const mx = 80, my = 60, w = (W - 2 * mx) / (cols - 1), h = (H - 2 * my) / (rows - 1);
+  const V = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      V.push({ id: V.length + 1, x: mx + c * w + (rand() - 0.5) * w * 0.55, y: my + r * h + (rand() - 0.5) * h * 0.55 });
+    }
+  }
+  const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  const keys = new Set(), E = [];
+  const addEdge = (a, b) => {
+    const k = ukey(a, b);
+    if (a !== b && !keys.has(k)) { keys.add(k); E.push([a, b]); }
+  };
+  // Roads to the 2 or 3 nearest places.
+  for (const v of V) {
+    const near = V.filter((u) => u !== v).sort((p, q) => dist(v, p) - dist(v, q));
+    near.slice(0, rand() < 0.5 ? 2 : 3).forEach((u) => addEdge(v.id, u.id));
+  }
+  // Make sure everything is connected: join components by their closest places.
+  for (;;) {
+    const adj = new Map(V.map((v) => [v.id, new Set()]));
+    for (const [a, b] of E) { adj.get(a).add(b); adj.get(b).add(a); }
+    const reached = bfs(adj, V[0].id).dist;
+    if (reached.size === V.length) break;
+    let best = null;
+    for (const p of V) for (const q of V) {
+      if (reached.has(p.id) && !reached.has(q.id) && (!best || dist(p, q) < best[2])) best = [p.id, q.id, dist(p, q)];
+    }
+    addEdge(best[0], best[1]);
+  }
+  // Lengths: roughly the distance, but roads wind, so geometry can mislead.
+  const weight = new Map();
+  for (const [a, b] of E) {
+    const p = V[a - 1], q = V[b - 1];
+    weight.set(ukey(a, b), Math.max(1, Math.round((dist(p, q) / 55) * (0.7 + 0.9 * rand()))));
+  }
+  // Start on the left, goal on the right; the other places are lettered.
+  const byX = [...V].sort((p, q) => p.x - q.x);
+  const s = byX[0].id, t = byX[byX.length - 1].id;
+  let letter = 0;
+  for (const v of V) v.name = v.id === s ? "S" : v.id === t ? "T" : "ABCDEFGHIJKLMNOPQRUVWXYZ"[letter++];
+
+  const adj = adjacencyOf(V, E, weight);
+  return { V, E, weight, s, t, adj, best: dijkstra(adj, s).dist };
+}
+
+function adjacencyOf(V, edges, weight) {
+  const adj = new Map(V.map((v) => [v.id, []]));
+  for (const [a, b] of edges) {
+    const w = weight.get(ukey(a, b));
+    adj.get(a).push([b, w]);
+    adj.get(b).push([a, w]);
+  }
+  return adj;
+}
+
+/**
+ * Dijkstra's algorithm from s. Records each step: the place explored (the closest
+ * not yet explored), and the distances it improved. Stops once `stop` is reached.
+ */
+function dijkstra(adj, s, stop = null) {
+  const dist = new Map([[s, 0]]), prev = new Map([[s, null]]), done = new Set(), steps = [];
+  for (;;) {
+    let u = null;
+    for (const [v, d] of dist) {
+      if (!done.has(v) && (u === null || d < dist.get(u) || (d === dist.get(u) && v < u))) u = v;
+    }
+    if (u === null) break;
+    done.add(u);
+    const updated = [];
+    if (u !== stop) {
+      for (const [v, w] of adj.get(u)) {
+        if (done.has(v)) continue;
+        const nd = dist.get(u) + w;
+        if (!dist.has(v) || nd < dist.get(v)) { dist.set(v, nd); prev.set(v, u); updated.push(v); }
+      }
+    }
+    steps.push({ u, done: [...done], dist: new Map(dist), prev: new Map(prev), updated });
+    if (u === stop) break;
+  }
+  return { dist, prev, steps };
+}
+
+function pathTo(prev, t) {
+  const path = [];
+  for (let v = t; v !== null && v !== undefined; v = prev.get(v)) path.push(v);
+  return path.reverse();
+}
+
+function card(title, status, body) {
+  return `<div class="card"><div class="title"><span>${title}</span><span>${status}</span></div>`
+       + `<div class="body">${body}</div></div>`;
+}
+
+const nameOf = (id) => map.V[id - 1].name;
+const route = (path) => path.map(nameOf).join(" → ");
+
+// ------------------------------------------------------------------------- //
+// What the player knows                                                     //
+// ------------------------------------------------------------------------- //
+
+/** Places, roads and best known distances, given the explored places. */
+function knowledge(exploredList) {
+  const ex = new Set(exploredList);
+  const roads = map.E.filter(([a, b]) => ex.has(a) || ex.has(b));
+  const seen = new Set(exploredList);
+  for (const [a, b] of roads) { seen.add(a); seen.add(b); }
+  const { dist, prev } = dijkstra(adjacencyOf(map.V, roads, map.weight), map.s);
+  return { ex, roads, seen, dist, prev };
+}
+
+function explore(id) {
+  if (result) return;
+  const k = knowledge(explored);
+  if (!k.seen.has(id) || k.ex.has(id)) return;
+  explored = [...explored, id];
+  render();
+}
+
+function claim() {
+  const k = knowledge(explored);
+  if (!k.dist.has(map.t)) return;
+  const length = k.dist.get(map.t);
+  // Places seen but not explored, already closer than the claimed route: a road
+  // leaving them could still lead to T with a shorter route.
+  const unsure = [...k.seen].filter((v) => !k.ex.has(v) && v !== map.t && k.dist.get(v) < length)
+    .sort((a, b) => k.dist.get(a) - k.dist.get(b));
+  dij = dijkstra(map.adj, map.s, map.t);
+  result = { path: pathTo(k.prev, map.t), length, optimum: map.best.get(map.t), unsure };
+  view = "you";
+  step = 0;
+  render();
+}
+
+// ------------------------------------------------------------------------- //
+// Drawing                                                                   //
+// ------------------------------------------------------------------------- //
+
+function drawKnowledge(exploredList, opts) {
+  const k = knowledge(exploredList);
+  state = {
+    directed: false,
+    vertices: map.V.filter((v) => k.seen.has(v.id)),
+    edges: k.roads,
+  };
+  selected = null;
+  const fill = new Map(), ring = new Map(), sub = new Map(), edges = new Map(), edgeLabels = new Map();
+  for (const v of k.seen) fill.set(v, k.ex.has(v) ? EXPLORED : SEEN);
+  for (const [a, b] of k.roads) edgeLabels.set(ukey(a, b), String(map.weight.get(ukey(a, b))));
+  ring.set(map.s, START);
+  if (k.seen.has(map.t)) ring.set(map.t, GOAL);
+  const distances = opts.distances || k.dist;
+  if (opts.showDistances) for (const v of k.seen) if (distances.has(v)) sub.set(v, `d = ${distances.get(v)}`);
+  for (const v of opts.warn || []) ring.set(v, WARN);
+  if (opts.current) ring.set(opts.current, WARN);
+  for (const e of pathEdges(opts.path || [])) edges.set(e, PATH);
+  drawGraph(svg, { fill, ring, sub, edges, edgeLabels });
+}
+
+function render() {
+  if (view === "dijkstra" && dij) {
+    const s = dij.steps[step];
+    const relaxed = s.done.filter((v) => v !== map.t);  // T itself never needs exploring
+    const last = step === dij.steps.length - 1;
+    drawKnowledge(relaxed, {
+      showDistances: true,
+      distances: s.dist,
+      current: s.u,
+      path: last ? pathTo(s.prev, map.t) : [],
+    });
+  } else {
+    drawKnowledge(explored, {
+      showDistances: showDistances || !!result,
+      path: result ? result.path : [],
+      warn: result ? result.unsure : [],
+    });
+  }
+  renderPanel();
+}
+
+// ------------------------------------------------------------------------- //
+// Panel                                                                     //
+// ------------------------------------------------------------------------- //
+
+const legend = `<div class="legend muted">
+  <span><span class="swatch" style="background:${EXPLORED}"></span> explored</span>
+  <span><span class="swatch" style="background:${SEEN}"></span> seen</span>
+  <span><span class="swatch" style="background:white;border:3px solid ${START}"></span> start</span>
+  <span><span class="swatch" style="background:white;border:3px solid ${GOAL}"></span> goal</span>
+</div>`;
+
+function renderPanel() {
+  const k = knowledge(explored);
+  let h = "";
+  if (!result) {
+    h += `<h2>Find the shortest route from S to T</h2>
+      <p>The map is covered in fog: you only see the roads leaving the places you have <b>explored</b>,
+      with their lengths. You start at <b>S</b>.</p>
+      <p><b>Click a place you can see</b> to explore it. When you are <b>sure</b> you know the shortest
+      route from S to T, claim it. Try to explore as few places as possible!</p>
+      ${legend}
+      <div class="stats" style="grid-template-columns: repeat(2, 1fr)">
+        <div class="stat"><div class="label">Places explored</div><div class="value">${explored.length}</div></div>
+        <div class="stat"><div class="label">Best route known to T</div>
+          <div class="value">${k.dist.has(map.t) ? k.dist.get(map.t) : "–"}</div></div>
+      </div>
+      ${k.dist.has(map.t) ? `<p>Best route known so far: <b>${route(pathTo(k.prev, map.t))}</b></p>` : ""}
+      <div class="row">
+        <button class="primary big" id="claim" ${k.dist.has(map.t) ? "" : "disabled"}>This is the shortest route!</button>
+      </div>
+      <label><input type="checkbox" id="show-dist" ${showDistances ? "checked" : ""}>
+        Hint: show the shortest known distance from S to every place</label>`;
+    $("panel").innerHTML = h;
+    return;
+  }
+
+  // ----- Verdict -----
+  const { length, optimum, unsure } = result;
+  const names = unsure.map((v) => `${nameOf(v)} (${k.dist.get(v)})`).join(", ");
+  if (length === optimum && !unsure.length) {
+    h += card("Shortest route, and you could be sure of it", `<span class="ok">✔</span>`,
+      `${route(result.path)}, of length ${length}. Every place you saw but didn't explore was already at
+       least as far from S as T, so no unexplored road could lead to a shorter route.`);
+  } else if (length === optimum) {
+    h += card("Shortest route… but you were lucky", `<span style="color:${WARN}">?</span>`,
+      `${route(result.path)} is indeed the shortest route (length ${length}). But some places you saw were
+       closer to S than ${length} and still unexplored: <b>${names}</b> (circled in amber). A short road leaving
+       one of them could have reached T by a shorter route: you couldn't know it didn't.`);
+  } else {
+    h += card("Not the shortest route", `<span class="bad">✘</span>`,
+      `Your route ${route(result.path)} has length ${length}, but the shortest one has length <b>${optimum}</b>.
+       The shortcut was hidden behind places you saw but didn't explore, although they were closer than
+       ${length}: <b>${names}</b> (circled in amber).`);
+  }
+
+  const dijExplored = dij.steps.length - 1;  // every step except reaching T
+  h += `<div class="stats" style="grid-template-columns: repeat(2, 1fr)">
+      <div class="stat"><div class="label">Places you explored</div><div class="value">${explored.length}</div></div>
+      <div class="stat"><div class="label">Places Dijkstra explores</div><div class="value">${dijExplored}</div></div>
+    </div>
+    <p class="muted">Your order: ${explored.map(nameOf).join(", ")}<br>
+    Dijkstra's order: ${dij.steps.slice(0, -1).map((s) => nameOf(s.u)).join(", ")}</p>
+    <p><b>The key idea:</b> to be sure of a route of length L, every place closer to S than L must have
+    been explored, since one of its roads could be a shortcut. The way to achieve this while exploring as
+    little as possible: <b>always explore the closest place not yet explored</b>. That is
+    <b>Dijkstra's algorithm</b>, which stops as soon as T is the closest place left.</p>`;
+
+  // ----- Views -----
+  h += `<div class="row tabs">
+      <button id="view-you" class="${view === "you" ? "active" : ""}">Your map</button>
+      <button id="view-dijkstra" class="${view === "dijkstra" ? "active" : ""}">Dijkstra's algorithm</button>
+    </div>`;
+  if (view === "dijkstra") {
+    const s = dij.steps[step];
+    const last = step === dij.steps.length - 1;
+    h += `<div class="row">
+        <button id="step-first">⏮</button>
+        <button id="step-prev" ${step === 0 ? "disabled" : ""}>◀ Previous</button>
+        <button class="primary" id="step-next" ${last ? "disabled" : ""}>Next step ▶</button>
+        <span class="muted">Step ${step + 1} / ${dij.steps.length}</span>
+      </div><p>`;
+    if (last) {
+      h += `T is now the closest place not yet explored, at distance ${s.dist.get(map.t)}: no route through
+            an unexplored place can be shorter, so the shortest route is <b>${route(pathTo(s.prev, map.t))}</b>.`;
+    } else {
+      h += `Explore <b>${nameOf(s.u)}</b>, the closest place not yet explored (distance ${s.dist.get(s.u)}).`;
+      h += s.updated.length
+        ? ` Its roads improve the distances of ${s.updated.map((v) => `${nameOf(v)} (now ${s.dist.get(v)})`).join(", ")}.`
+        : " Its roads don't improve any distance.";
+    }
+    h += `</p>${stepsTable()}`;
+  }
+  h += `<div class="row">
+      <button id="again">Play this map again</button>
+      <button class="primary" id="next-map">Next map</button>
+    </div>`;
+  $("panel").innerHTML = h;
+}
+
+/** Distance of every place after each step of Dijkstra's algorithm, up to the current one. */
+function stepsTable() {
+  const ids = map.V.map((v) => v.id).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+  let h = `<table class="steps"><tr><th>Explored</th>${ids.map((v) => `<th>${nameOf(v)}</th>`).join("")}</tr>`;
+  for (let i = 0; i <= step; i++) {
+    const s = dij.steps[i];
+    h += `<tr><th>${nameOf(s.u)}</th>`;
+    for (const v of ids) {
+      const cls = s.done.includes(v) && v !== s.u ? "done" : s.updated.includes(v) ? "changed" : "";
+      h += `<td class="${cls}">${s.dist.has(v) ? s.dist.get(v) : "∞"}</td>`;
+    }
+    h += `</tr>`;
+  }
+  return h + `</table><p class="muted">Blue: already explored (final distance). Yellow: improved at this step.</p>`;
+}
+
+// ------------------------------------------------------------------------- //
+// Events                                                                    //
+// ------------------------------------------------------------------------- //
+
+function loadMap(size, seed) {
+  $("size").value = size;
+  $("seed").value = seed;
+  try { history.replaceState(null, "", `#${size}-${seed}`); } catch {}
+  map = makeMap(size, seed);
+  restart();
+}
+
+function restart() {
+  explored = [map.s];
+  result = null;
+  dij = null;
+  view = "you";
+  step = 0;
+  render();
+}
+
+svg.addEventListener("click", (e) => {
+  const v = e.target.closest("[data-vertex]");
+  if (v && view === "you") explore(Number(v.dataset.vertex));
+});
+
+$("panel").addEventListener("click", (e) => {
+  const id = e.target.closest("button")?.id;
+  if (!id) return;
+  if (id === "claim") claim();
+  else if (id === "view-you") { view = "you"; render(); }
+  else if (id === "view-dijkstra") { view = "dijkstra"; render(); }
+  else if (id === "step-first") { step = 0; render(); }
+  else if (id === "step-prev") { step = Math.max(0, step - 1); render(); }
+  else if (id === "step-next") { step = Math.min(dij.steps.length - 1, step + 1); render(); }
+  else if (id === "again") restart();
+  else if (id === "next-map") loadMap($("size").value, Number($("seed").value) + 1);
+});
+
+$("panel").addEventListener("change", (e) => {
+  if (e.target.id === "show-dist") { showDistances = e.target.checked; render(); }
+});
+
+$("load-map").addEventListener("click", () => loadMap($("size").value, Math.max(1, Number($("seed").value) || 1)));
+$("random-map").addEventListener("click", () => loadMap($("size").value, 1 + Math.floor(Math.random() * 9999)));
+$("restart").addEventListener("click", restart);
+
+// Start with the map in the address (e.g. #medium-12), or medium map 1.
+const [, hashSize, hashSeed] = location.hash.match(/^#(small|medium|large)-(\d+)$/) || [];
+loadMap(hashSize || "medium", Number(hashSeed) || 1);
+</script>
+</body>
+</html>

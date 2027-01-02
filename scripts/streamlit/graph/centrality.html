@@ -1,0 +1,386 @@
+<!doctype html>
+<!--
+  Centrality comparison: the same (editable) graph drawn three times, with vertices
+  sized by their degree, eigenvector and betweenness centralities.
+
+  Open this file in any web browser: no installation, no internet connection needed.
+  It needs graph_core.js and graph_core.css, in the same folder.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centralities</title>
+<link rel="stylesheet" href="graph_core.css">
+<style>
+  main { flex: 1; overflow-y: auto; padding: 0.8rem 1rem 2rem; background: #fcfcfd; font-size: 0.92rem; }
+  .views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
+  @media (max-width: 1100px) { .views { grid-template-columns: minmax(0, 1fr); } }
+  .view h2 { font-size: 1.05rem; margin: 0 0 0.15rem; }
+  .view .formula { margin-bottom: 0.4rem; min-height: 1.5em; }
+  .view svg.graph { height: auto; aspect-ratio: 4 / 3; border: 1px solid var(--border); border-radius: 8px; }
+  .view .details { margin-top: 0.5rem; }
+  .pairs { max-height: 15rem; overflow-y: auto; margin-top: 0.3rem; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .pairs button { font-size: 0.82rem; padding: 0.15rem 0.45rem; }
+  .pairs button.active { background: var(--path); border-color: var(--path); color: white; }
+  #help { font-size: 0.82rem; color: var(--muted); margin: 0 0 0.7rem; line-height: 1.45; }
+  h2.section { font-size: 1.05rem; margin: 1.3rem 0 0.5rem; }
+  table.values { border-collapse: collapse; font-size: 0.9rem; background: white; }
+  table.values th, table.values td { border: 1px solid var(--border); padding: 0.25rem 0.7rem; text-align: right; }
+  table.values th { background: #f3f4f6; }
+  table.values td:first-child, table.values th:first-child { text-align: left; }
+  table.values tr { cursor: pointer; }
+  table.values tr.sel td { background: #fff3cd; }
+  table.values td.top { font-weight: 700; color: var(--accent); }
+  .rank { color: var(--muted); font-size: 0.8em; margin-left: 0.3em; }
+  .stats { max-width: 60rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Centralities</h1>
+  <span class="group">
+    <select id="preset" aria-label="Example graph">
+      <option value="kite">Krackhardt's kite</option>
+      <option value="bridge">Two groups and a broker (n per group)</option>
+      <option value="star">Star with n vertices</option>
+      <option value="path">Path with n vertices</option>
+      <option value="cycle">Cycle Cₙ</option>
+      <option value="wheel">Wheel Wₙ</option>
+      <option value="complete">Complete graph Kₙ</option>
+      <option value="petersen">Petersen graph</option>
+      <option value="cube">Cube Q₃</option>
+      <option value="two">Two components</option>
+      <option value="random">Random graph G(n, p)</option>
+    </select>
+    <label>n <input type="number" id="param-n" min="1" max="20" value="5"></label>
+    <label>p <input type="number" id="param-p" min="0" max="1" step="0.05" value="0.3"></label>
+    <button class="primary" id="load">Load</button>
+  </span>
+  <span class="sep"></span>
+  <button id="circle">Circle layout</button>
+  <button id="undo" title="Ctrl+Z">Undo</button>
+  <button id="clear">Clear</button>
+</header>
+
+<main>
+  <p id="help">
+    The same graph is drawn three times: the bigger and darker a vertex, the more central it is.
+    Edit it in any of the three drawings:
+    <b>click</b> on empty space to add a vertex, <b>click</b> two vertices to add/remove an edge,
+    <b>drag</b> to move, <b>right-click</b> (or shift-click) to delete, <b>Ctrl+Z</b> to undo.
+    Select a vertex to see how each centrality is computed for it.
+  </p>
+  <div class="views">
+    <section class="view">
+      <h2>Degree</h2>
+      <div class="formula math">k(u) = |𝒩(u)|</div>
+      <svg id="svg-degree" class="graph" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" aria-label="Graph sized by degree"></svg>
+      <div class="details" id="details-degree"></div>
+    </section>
+    <section class="view">
+      <h2>Eigenvector</h2>
+      <div class="formula math">x(u) = c<sup>−1</sup> Σ<sub>v ∈ 𝒩(u)</sub> x(v)</div>
+      <svg id="svg-eigen" class="graph" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" aria-label="Graph sized by eigenvector centrality"></svg>
+      <div class="details" id="details-eigen"></div>
+    </section>
+    <section class="view">
+      <h2>Betweenness</h2>
+      <div class="formula math">b(u) = Σ<sub>s, t ≠ u</sub> σ<sub>st</sub>(u) / σ<sub>st</sub></div>
+      <svg id="svg-betw" class="graph" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" aria-label="Graph sized by betweenness centrality"></svg>
+      <div class="details" id="details-betw"></div>
+    </section>
+  </div>
+
+  <h2 class="section">Who is the most central?</h2>
+  <div class="stats" id="winners"></div>
+  <table class="values" id="table"></table>
+</main>
+
+<script src="graph_core.js"></script>
+<script>
+"use strict";
+
+const VIEWS = ["degree", "eigen", "betw"];
+const svgs = Object.fromEntries(VIEWS.map((k) => [k, $(`svg-${k}`)]));
+const TOP_RING = "#f9ab00";
+let pairSel = null;          // "s,t": pair whose shortest paths through the selected vertex are shown
+let showEdgeBetw = false;    // edge thickness proportional to edge betweenness
+let lastSelected = null;
+
+// ------------------------------------------------------------------------- //
+// Centralities                                                              //
+// ------------------------------------------------------------------------- //
+
+/**
+ * Leading eigenvector of A, scaled so that its largest entry is 1.
+ * Computed by iterating x <- (A + I) x, which has the same eigenvectors as A
+ * but, unlike A, converges for bipartite graphs too.
+ */
+function eigenvector(ids, adj) {
+  let x = new Map(ids.map((v) => [v, 1]));
+  for (let it = 0; it < 10000; it++) {
+    const y = new Map(ids.map((u) => [u, x.get(u) + [...adj.get(u)].reduce((s, w) => s + x.get(w), 0)]));
+    const mx = Math.max(...y.values());
+    if (mx === 0) break;
+    for (const u of ids) y.set(u, y.get(u) / mx);
+    const diff = Math.max(...ids.map((u) => Math.abs(y.get(u) - x.get(u))));
+    x = y;
+    if (diff < 1e-13) break;
+  }
+  // Eigenvalue c, as the Rayleigh quotient x^T A x / x^T x.
+  let num = 0, den = 0;
+  for (const u of ids) {
+    den += x.get(u) ** 2;
+    for (const w of adj.get(u)) num += x.get(u) * x.get(w);
+  }
+  return { x, c: den ? num / den : 0 };
+}
+
+/**
+ * Betweenness of vertices and edges (Brandes' algorithm), summing over ordered
+ * pairs (s, t) as in the notes: each unordered pair {s, t} counts twice.
+ */
+function betweenness(ids, adj) {
+  const b = new Map(ids.map((v) => [v, 0])), eb = new Map();
+  for (const s of ids) {
+    const { dist, sigma, order } = bfs(adj, s);
+    const delta = new Map(ids.map((v) => [v, 0]));
+    for (let i = order.length - 1; i >= 0; i--) {
+      const w = order[i];
+      for (const v of adj.get(w)) {
+        if (dist.get(v) !== dist.get(w) - 1) continue;  // v is a predecessor of w
+        const c = (sigma.get(v) / sigma.get(w)) * (1 + delta.get(w));
+        delta.set(v, delta.get(v) + c);
+        const k = edgeKey(v, w);
+        eb.set(k, (eb.get(k) || 0) + c);
+      }
+      if (w !== s) b.set(w, b.get(w) + delta.get(w));
+    }
+  }
+  return { b, eb };
+}
+
+function analyse() {
+  const g = adjacency();
+  const a = { g, n: g.ids.length };
+  a.deg = new Map(g.ids.map((v) => [v, g.und.get(v).size]));
+  a.eig = eigenvector(g.ids, g.und);
+  a.betw = betweenness(g.ids, g.und);
+  a.bfs = new Map(g.ids.map((s) => [s, bfs(g.und, s)]));
+  a.cc = components(g.ids, g.und);
+  return a;
+}
+
+/** Pairs {s, t} whose shortest paths go through v, with the fraction that does. */
+function pairsThrough(a, v) {
+  const out = [];
+  const ids = a.g.ids.filter((u) => u !== v);
+  const from = (s) => a.bfs.get(s);
+  for (let i = 0; i < ids.length; i++) {
+    for (let j = i + 1; j < ids.length; j++) {
+      const s = ids[i], t = ids[j];
+      const bs = from(s), bv = from(v);
+      if (!bs.dist.has(t) || !bs.dist.has(v)) continue;
+      if (bs.dist.get(v) + bv.dist.get(t) !== bs.dist.get(t)) continue;
+      const through = bs.sigma.get(v) * bv.sigma.get(t), total = bs.sigma.get(t);
+      out.push({ s, t, through, total, frac: through / total });
+    }
+  }
+  return out.sort((p, q) => q.frac - p.frac || p.s - q.s || p.t - q.t);
+}
+
+/** Edges lying on a shortest s–t path through v. */
+function edgesThrough(a, s, t, v) {
+  const keys = new Set();
+  const onShortest = (x, y) => {
+    const dx = a.bfs.get(x).dist;
+    for (const [p, q] of state.edges) {
+      for (const [u, w] of [[p, q], [q, p]]) {
+        if (dx.has(u) && a.bfs.get(w).dist.has(y)
+            && dx.get(u) + 1 + a.bfs.get(w).dist.get(y) === dx.get(y)) keys.add(edgeKey(p, q));
+      }
+    }
+  };
+  onShortest(s, v);
+  onShortest(v, t);
+  return keys;
+}
+
+// ------------------------------------------------------------------------- //
+// Drawing                                                                   //
+// ------------------------------------------------------------------------- //
+
+const fmt = (x, d = 3) => Number.isInteger(x) ? String(x) : x.toFixed(d).replace(/0+$/, "").replace(/\.$/, "");
+
+/** Colour between a very light and a medium blue, for t in [0, 1]. */
+function shade(t) {
+  const lo = [238, 243, 252], hi = [111, 155, 232];
+  return `rgb(${lo.map((c, i) => Math.round(c + (hi[i] - c) * t)).join(",")})`;
+}
+
+function encode(values, digits) {
+  const mx = Math.max(0, ...values.values());
+  const fill = new Map(), radius = new Map(), sub = new Map(), ring = new Map();
+  for (const [v, val] of values) {
+    const t = mx > 0 ? val / mx : 0;
+    fill.set(v, shade(t));
+    radius.set(v, 11 + 17 * t);
+    sub.set(v, fmt(val, digits));
+    if (mx > 0 && Math.abs(val - mx) < 1e-9) ring.set(v, TOP_RING);
+  }
+  return { fill, radius, sub, ring };
+}
+
+// ------------------------------------------------------------------------- //
+// Panels                                                                    //
+// ------------------------------------------------------------------------- //
+
+const set = (xs) => `{${xs.map(vlabel).join(", ")}}`;
+
+function ranks(values) {
+  const sorted = [...new Set([...values.values()].map((v) => Number(v.toFixed(9))))].sort((p, q) => q - p);
+  return new Map([...values].map(([v, val]) => [v, sorted.indexOf(Number(val.toFixed(9))) + 1]));
+}
+
+function renderDetails(a) {
+  const sel = selected;
+  const nb = sel !== null ? [...a.g.und.get(sel)].sort((p, q) => p - q) : [];
+
+  // Degree
+  let h = `<span class="muted">Counts the neighbours: a purely local measure.</span>`;
+  if (sel !== null) {
+    h = `<span class="math">k(${vlabel(sel)}) = |${set(nb)}| = ${nb.length}</span>`;
+  }
+  $("details-degree").innerHTML = h;
+
+  // Eigenvector
+  const { x, c } = a.eig;
+  h = `<span class="muted">A vertex is central if its neighbours are central.
+       c is the largest eigenvalue of the adjacency matrix A (here <span class="math">c ≈ ${fmt(c)}</span>),
+       and x is scaled so that its largest value is 1.</span>`;
+  if (a.cc.comps.length > 1) {
+    h += `<br><span class="bad">The graph is not connected:</span>
+          <span class="muted">components whose largest eigenvalue is smaller than c get centrality 0.</span>`;
+  }
+  if (sel !== null && c > 0) {
+    const terms = nb.map((w) => fmt(x.get(w)));
+    const sum = nb.reduce((s, w) => s + x.get(w), 0);
+    h += `<br><span class="math">x(${vlabel(sel)}) = (${terms.join(" + ") || "0"}) / ${fmt(c)}
+          = ${fmt(sum)} / ${fmt(c)} = ${fmt(sum / c)}</span>`;
+  }
+  $("details-eigen").innerHTML = h;
+
+  // Betweenness
+  h = `<label><input type="checkbox" id="edge-betw" ${showEdgeBetw ? "checked" : ""}>
+       Edge thickness: edge betweenness</label><br>
+       <span class="muted">σ<sub>st</sub> is the number of shortest paths from s to t, and σ<sub>st</sub>(u) the number
+       of those going through u. Sums run over ordered pairs (s, t), so each pair {s, t} counts twice.</span>`;
+  if (sel !== null) {
+    const pairs = pairsThrough(a, sel);
+    const total = pairs.reduce((s, p) => s + p.frac, 0);
+    if (!pairs.length) {
+      h += `<br>No shortest path between two other vertices goes through ${vlabel(sel)}, so
+            <span class="math">b(${vlabel(sel)}) = 0</span>.`;
+    } else {
+      h += `<br>Pairs {s, t} with shortest paths through <b>${vlabel(sel)}</b>, and
+            <span class="math">σ<sub>st</sub>(${vlabel(sel)}) / σ<sub>st</sub></span> (click one to see its paths):`
+         + `<div class="pairs">`
+         + pairs.map((p) => `<button data-pair="${p.s},${p.t}" class="${pairSel === `${p.s},${p.t}` ? "active" : ""}">`
+                          + `{${vlabel(p.s)}, ${vlabel(p.t)}}: ${p.through === p.total ? "1" : `${p.through}/${p.total}`}</button>`).join("")
+         + `</div><span class="math">b(${vlabel(sel)}) = 2 × ${fmt(total)} = ${fmt(2 * total)}</span>`;
+    }
+  }
+  $("details-betw").innerHTML = h;
+}
+
+function renderSummary(a, cols) {
+  const winners = cols.map(({ title, values }) => {
+    const mx = Math.max(...values.values());
+    const top = [...values].filter(([, v]) => mx > 0 && Math.abs(v - mx) < 1e-9).map(([v]) => vlabel(v));
+    return `<div class="stat"><div class="label">${title}</div>
+            <div class="value" style="font-size:1.1rem">${top.length && top.length < a.n ? top.join(", ") : "tie"}</div></div>`;
+  });
+  $("winners").innerHTML = winners.join("");
+
+  const rk = cols.map(({ values }) => ranks(values));
+  const maxes = cols.map(({ values }) => Math.max(...values.values()));
+  let h = `<tr><th>Vertex</th>${cols.map(({ title }) => `<th>${title}</th>`).join("")}</tr>`;
+  for (const v of a.g.ids) {
+    h += `<tr data-vertex-row="${v}" class="${v === selected ? "sel" : ""}"><td>${vlabel(v)}</td>`;
+    cols.forEach(({ values, digits }, i) => {
+      const val = values.get(v);
+      const top = maxes[i] > 0 && Math.abs(val - maxes[i]) < 1e-9;
+      h += `<td class="${top ? "top" : ""}">${fmt(val, digits)}<span class="rank">#${rk[i].get(v)}</span></td>`;
+    });
+    h += `</tr>`;
+  }
+  $("table").innerHTML = h;
+}
+
+function render() {
+  if (selected !== lastSelected) { pairSel = null; lastSelected = selected; }
+  const a = analyse();
+  if (!a.n) {
+    VIEWS.forEach((k) => drawGraph(svgs[k]));
+    ["degree", "eigen", "betw"].forEach((k) => { $(`details-${k}`).innerHTML = ""; });
+    $("winners").innerHTML = "";
+    $("table").innerHTML = "";
+    return;
+  }
+  const cols = [
+    { title: "Degree k(u)", values: a.deg, digits: 0 },
+    { title: "Eigenvector x(u)", values: a.eig.x, digits: 3 },
+    { title: "Betweenness b(u)", values: a.betw.b, digits: 2 },
+  ];
+
+  drawGraph(svgs.degree, encode(a.deg, 0));
+  drawGraph(svgs.eigen, encode(a.eig.x, 2));
+
+  const hb = encode(a.betw.b, 2);
+  if (showEdgeBetw) {
+    const mx = Math.max(0, ...a.betw.eb.values());
+    hb.edgeWidth = new Map([...a.betw.eb].map(([k, v]) => [k, mx > 0 ? 1.5 + (7 * v) / mx : 2]));
+  }
+  if (pairSel !== null && selected !== null) {
+    const [s, t] = pairSel.split(",").map(Number);
+    if (vertexById(s) && vertexById(t)) {
+      hb.edges = new Map([...edgesThrough(a, s, t, selected)].map((k) => [k, PATH]));
+      hb.ring.set(s, PATH);
+      hb.ring.set(t, PATH);
+    } else {
+      pairSel = null;
+    }
+  }
+  drawGraph(svgs.betw, hb);
+
+  renderDetails(a);
+  renderSummary(a, cols);
+}
+
+// ------------------------------------------------------------------------- //
+// Events                                                                    //
+// ------------------------------------------------------------------------- //
+
+$("details-betw").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-pair]");
+  if (b) { pairSel = pairSel === b.dataset.pair ? null : b.dataset.pair; update(); }
+});
+$("details-betw").addEventListener("change", (e) => {
+  if (e.target.id === "edge-betw") { showEdgeBetw = e.target.checked; update(); }
+});
+$("table").addEventListener("click", (e) => {
+  const row = e.target.closest("[data-vertex-row]");
+  if (row) { const v = Number(row.dataset.vertexRow); selected = selected === v ? null : v; update(); }
+});
+
+setRenderer(render);
+VIEWS.forEach((k) => attachEditor(svgs[k]));
+bindToolbar();
+
+$("preset").value = "kite";
+loadPreset();
+undoStack.length = 0;
+</script>
+</body>
+</html>
